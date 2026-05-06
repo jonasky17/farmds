@@ -122,6 +122,19 @@
   --vscode-textCodeBlock-background:         #0a0a0a66;
   --vscode-textBlockQuote-background:        #7f7f7f1a;
   --vscode-textBlockQuote-border:            #007acc80;
+
+  /* Charts */
+  --vscode-charts-foreground:                #cfd8ff;
+  --vscode-charts-lines:                     #4c587f;
+  --vscode-charts-red:                       #ef4444;
+  --vscode-charts-blue:                      #3b82f6;
+  --vscode-charts-yellow:                    #facc15;
+  --vscode-charts-orange:                    #f59e0b;
+  --vscode-charts-green:                     #22c55e;
+  --vscode-charts-purple:                    #8b5cf6;
+  --vscode-chart-line:                       #6b7cb0;
+  --vscode-chart-axis:                       #8894bc;
+  --vscode-chart-guide:                      #4b567c;
 }
 
 /* ─────────────────────────────────────────────
@@ -240,4 +253,17 @@
   --vscode-textCodeBlock-background:         #dcdcdc66;
   --vscode-textBlockQuote-background:        #7f7f7f1a;
   --vscode-textBlockQuote-border:            #007acc80;
+
+  /* Charts */
+  --vscode-charts-foreground:                #304063;
+  --vscode-charts-lines:                     #aeb8d3;
+  --vscode-charts-red:                       #d14343;
+  --vscode-charts-blue:                      #1f6feb;
+  --vscode-charts-yellow:                    #b38f00;
+  --vscode-charts-orange:                    #c46d00;
+  --vscode-charts-green:                     #2f8f3a;
+  --vscode-charts-purple:                    #7a53d9;
+  --vscode-chart-line:                       #7f8caf;
+  --vscode-chart-axis:                       #6f7a9b;
+  --vscode-chart-guide:                      #c4cce0;
 }

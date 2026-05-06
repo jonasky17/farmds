@@ -1,0 +1,522 @@
+[
+  {
+    "id": 2025001,
+    "entry_date": "2025-01-03T00:00:00.000Z",
+    "sales": 6701.0,
+    "expenses": 4811.0,
+    "cash_on_hand": 15275.0,
+    "accounts_receivable": 4378.0,
+    "inventory_value": 7582.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025002,
+    "entry_date": "2025-01-10T00:00:00.000Z",
+    "sales": 7028.0,
+    "expenses": 5481.0,
+    "cash_on_hand": 16071.0,
+    "accounts_receivable": 4622.0,
+    "inventory_value": 8347.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025003,
+    "entry_date": "2025-01-17T00:00:00.000Z",
+    "sales": 7563.0,
+    "expenses": 5702.0,
+    "cash_on_hand": 16854.0,
+    "accounts_receivable": 3714.0,
+    "inventory_value": 7704.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025004,
+    "entry_date": "2025-01-24T00:00:00.000Z",
+    "sales": 8170.0,
+    "expenses": 5701.0,
+    "cash_on_hand": 18023.0,
+    "accounts_receivable": 4365.0,
+    "inventory_value": 8042.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025005,
+    "entry_date": "2025-01-31T00:00:00.000Z",
+    "sales": 8045.0,
+    "expenses": 5946.0,
+    "cash_on_hand": 19329.0,
+    "accounts_receivable": 4279.0,
+    "inventory_value": 7854.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025006,
+    "entry_date": "2025-02-07T00:00:00.000Z",
+    "sales": 8795.0,
+    "expenses": 4852.0,
+    "cash_on_hand": 21724.0,
+    "accounts_receivable": 3739.0,
+    "inventory_value": 8486.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025007,
+    "entry_date": "2025-02-14T00:00:00.000Z",
+    "sales": 6962.0,
+    "expenses": 5554.0,
+    "cash_on_hand": 22664.0,
+    "accounts_receivable": 4461.0,
+    "inventory_value": 10169.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025008,
+    "entry_date": "2025-02-21T00:00:00.000Z",
+    "sales": 7127.0,
+    "expenses": 5435.0,
+    "cash_on_hand": 23615.0,
+    "accounts_receivable": 4370.0,
+    "inventory_value": 9829.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025009,
+    "entry_date": "2025-02-28T00:00:00.000Z",
+    "sales": 7777.0,
+    "expenses": 5504.0,
+    "cash_on_hand": 25364.0,
+    "accounts_receivable": 4492.0,
+    "inventory_value": 9852.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025010,
+    "entry_date": "2025-03-07T00:00:00.000Z",
+    "sales": 9278.0,
+    "expenses": 8790.0,
+    "cash_on_hand": 26080.0,
+    "accounts_receivable": 5313.0,
+    "inventory_value": 10273.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025011,
+    "entry_date": "2025-03-14T00:00:00.000Z",
+    "sales": 10451.0,
+    "expenses": 8008.0,
+    "cash_on_hand": 27704.0,
+    "accounts_receivable": 6389.0,
+    "inventory_value": 9567.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025012,
+    "entry_date": "2025-03-21T00:00:00.000Z",
+    "sales": 10562.0,
+    "expenses": 8181.0,
+    "cash_on_hand": 29470.0,
+    "accounts_receivable": 6102.0,
+    "inventory_value": 9276.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025013,
+    "entry_date": "2025-03-28T00:00:00.000Z",
+    "sales": 7867.0,
+    "expenses": 8081.0,
+    "cash_on_hand": 29028.0,
+    "accounts_receivable": 4851.0,
+    "inventory_value": 9561.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025014,
+    "entry_date": "2025-04-04T00:00:00.000Z",
+    "sales": 8310.0,
+    "expenses": 8367.0,
+    "cash_on_hand": 29294.0,
+    "accounts_receivable": 4526.0,
+    "inventory_value": 10001.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025015,
+    "entry_date": "2025-04-11T00:00:00.000Z",
+    "sales": 9368.0,
+    "expenses": 9315.0,
+    "cash_on_hand": 29530.0,
+    "accounts_receivable": 5762.0,
+    "inventory_value": 9682.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025016,
+    "entry_date": "2025-04-18T00:00:00.000Z",
+    "sales": 10063.0,
+    "expenses": 7934.0,
+    "cash_on_hand": 30985.0,
+    "accounts_receivable": 5232.0,
+    "inventory_value": 9471.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025017,
+    "entry_date": "2025-04-25T00:00:00.000Z",
+    "sales": 10158.0,
+    "expenses": 8007.0,
+    "cash_on_hand": 32191.0,
+    "accounts_receivable": 6009.0,
+    "inventory_value": 10403.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025018,
+    "entry_date": "2025-05-02T00:00:00.000Z",
+    "sales": 10073.0,
+    "expenses": 8625.0,
+    "cash_on_hand": 32711.0,
+    "accounts_receivable": 6338.0,
+    "inventory_value": 9568.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025019,
+    "entry_date": "2025-05-09T00:00:00.000Z",
+    "sales": 7858.0,
+    "expenses": 8961.0,
+    "cash_on_hand": 32451.0,
+    "accounts_receivable": 5703.0,
+    "inventory_value": 9928.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025020,
+    "entry_date": "2025-05-16T00:00:00.000Z",
+    "sales": 8753.0,
+    "expenses": 9022.0,
+    "cash_on_hand": 32456.0,
+    "accounts_receivable": 5925.0,
+    "inventory_value": 9546.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025021,
+    "entry_date": "2025-05-23T00:00:00.000Z",
+    "sales": 9639.0,
+    "expenses": 8015.0,
+    "cash_on_hand": 33290.0,
+    "accounts_receivable": 4918.0,
+    "inventory_value": 9369.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025022,
+    "entry_date": "2025-05-30T00:00:00.000Z",
+    "sales": 10011.0,
+    "expenses": 8547.0,
+    "cash_on_hand": 34532.0,
+    "accounts_receivable": 5427.0,
+    "inventory_value": 9166.0,
+    "notes": "Planting and input-heavy weeks"
+  },
+  {
+    "id": 2025023,
+    "entry_date": "2025-06-06T00:00:00.000Z",
+    "sales": 10040.0,
+    "expenses": 6297.0,
+    "cash_on_hand": 36738.0,
+    "accounts_receivable": 6472.0,
+    "inventory_value": 8686.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025024,
+    "entry_date": "2025-06-13T00:00:00.000Z",
+    "sales": 10226.0,
+    "expenses": 6435.0,
+    "cash_on_hand": 38893.0,
+    "accounts_receivable": 4935.0,
+    "inventory_value": 8757.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025025,
+    "entry_date": "2025-06-20T00:00:00.000Z",
+    "sales": 7975.0,
+    "expenses": 6928.0,
+    "cash_on_hand": 39488.0,
+    "accounts_receivable": 5437.0,
+    "inventory_value": 8464.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025026,
+    "entry_date": "2025-06-27T00:00:00.000Z",
+    "sales": 8785.0,
+    "expenses": 5479.0,
+    "cash_on_hand": 41548.0,
+    "accounts_receivable": 4602.0,
+    "inventory_value": 9033.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025027,
+    "entry_date": "2025-07-04T00:00:00.000Z",
+    "sales": 9139.0,
+    "expenses": 6346.0,
+    "cash_on_hand": 42932.0,
+    "accounts_receivable": 6244.0,
+    "inventory_value": 7607.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025028,
+    "entry_date": "2025-07-11T00:00:00.000Z",
+    "sales": 9119.0,
+    "expenses": 6565.0,
+    "cash_on_hand": 44715.0,
+    "accounts_receivable": 6221.0,
+    "inventory_value": 8207.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025029,
+    "entry_date": "2025-07-18T00:00:00.000Z",
+    "sales": 10520.0,
+    "expenses": 6170.0,
+    "cash_on_hand": 47245.0,
+    "accounts_receivable": 5495.0,
+    "inventory_value": 7570.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025030,
+    "entry_date": "2025-07-25T00:00:00.000Z",
+    "sales": 10638.0,
+    "expenses": 6976.0,
+    "cash_on_hand": 49623.0,
+    "accounts_receivable": 4520.0,
+    "inventory_value": 7764.0,
+    "notes": "Regular operations"
+  },
+  {
+    "id": 2025031,
+    "entry_date": "2025-08-01T00:00:00.000Z",
+    "sales": 12157.0,
+    "expenses": 6727.0,
+    "cash_on_hand": 52710.0,
+    "accounts_receivable": 6472.0,
+    "inventory_value": 8471.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025032,
+    "entry_date": "2025-08-08T00:00:00.000Z",
+    "sales": 12899.0,
+    "expenses": 7046.0,
+    "cash_on_hand": 56442.0,
+    "accounts_receivable": 5743.0,
+    "inventory_value": 7568.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025033,
+    "entry_date": "2025-08-15T00:00:00.000Z",
+    "sales": 13771.0,
+    "expenses": 6762.0,
+    "cash_on_hand": 60918.0,
+    "accounts_receivable": 5720.0,
+    "inventory_value": 7531.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025034,
+    "entry_date": "2025-08-22T00:00:00.000Z",
+    "sales": 13218.0,
+    "expenses": 7017.0,
+    "cash_on_hand": 64259.0,
+    "accounts_receivable": 6500.0,
+    "inventory_value": 8439.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025035,
+    "entry_date": "2025-08-29T00:00:00.000Z",
+    "sales": 14203.0,
+    "expenses": 7965.0,
+    "cash_on_hand": 68142.0,
+    "accounts_receivable": 5639.0,
+    "inventory_value": 7427.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025036,
+    "entry_date": "2025-09-05T00:00:00.000Z",
+    "sales": 14544.0,
+    "expenses": 6350.0,
+    "cash_on_hand": 73314.0,
+    "accounts_receivable": 7644.0,
+    "inventory_value": 6702.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025037,
+    "entry_date": "2025-09-12T00:00:00.000Z",
+    "sales": 12283.0,
+    "expenses": 7124.0,
+    "cash_on_hand": 76087.0,
+    "accounts_receivable": 5756.0,
+    "inventory_value": 7566.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025038,
+    "entry_date": "2025-09-19T00:00:00.000Z",
+    "sales": 13418.0,
+    "expenses": 7357.0,
+    "cash_on_hand": 79828.0,
+    "accounts_receivable": 5476.0,
+    "inventory_value": 8092.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025039,
+    "entry_date": "2025-09-26T00:00:00.000Z",
+    "sales": 13861.0,
+    "expenses": 7323.0,
+    "cash_on_hand": 83335.0,
+    "accounts_receivable": 5928.0,
+    "inventory_value": 8199.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025040,
+    "entry_date": "2025-10-03T00:00:00.000Z",
+    "sales": 13692.0,
+    "expenses": 7994.0,
+    "cash_on_hand": 86359.0,
+    "accounts_receivable": 6844.0,
+    "inventory_value": 8387.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025041,
+    "entry_date": "2025-10-10T00:00:00.000Z",
+    "sales": 13950.0,
+    "expenses": 6998.0,
+    "cash_on_hand": 90774.0,
+    "accounts_receivable": 6178.0,
+    "inventory_value": 8141.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025042,
+    "entry_date": "2025-10-17T00:00:00.000Z",
+    "sales": 15321.0,
+    "expenses": 6910.0,
+    "cash_on_hand": 95590.0,
+    "accounts_receivable": 6787.0,
+    "inventory_value": 6520.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025043,
+    "entry_date": "2025-10-24T00:00:00.000Z",
+    "sales": 12054.0,
+    "expenses": 7552.0,
+    "cash_on_hand": 98011.0,
+    "accounts_receivable": 5774.0,
+    "inventory_value": 8543.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025044,
+    "entry_date": "2025-10-31T00:00:00.000Z",
+    "sales": 12432.0,
+    "expenses": 7062.0,
+    "cash_on_hand": 100780.0,
+    "accounts_receivable": 5977.0,
+    "inventory_value": 8386.0,
+    "notes": "Harvest-driven revenue peak"
+  },
+  {
+    "id": 2025045,
+    "entry_date": "2025-11-07T00:00:00.000Z",
+    "sales": 11207.0,
+    "expenses": 7094.0,
+    "cash_on_hand": 103339.0,
+    "accounts_receivable": 6860.0,
+    "inventory_value": 7441.0,
+    "notes": "Post-harvest sales and maintenance"
+  },
+  {
+    "id": 2025046,
+    "entry_date": "2025-11-14T00:00:00.000Z",
+    "sales": 11629.0,
+    "expenses": 5979.0,
+    "cash_on_hand": 106413.0,
+    "accounts_receivable": 6768.0,
+    "inventory_value": 9059.0,
+    "notes": "Post-harvest sales and maintenance"
+  },
+  {
+    "id": 2025047,
+    "entry_date": "2025-11-21T00:00:00.000Z",
+    "sales": 11586.0,
+    "expenses": 5847.0,
+    "cash_on_hand": 109723.0,
+    "accounts_receivable": 6328.0,
+    "inventory_value": 7962.0,
+    "notes": "Post-harvest sales and maintenance"
+  },
+  {
+    "id": 2025048,
+    "entry_date": "2025-11-28T00:00:00.000Z",
+    "sales": 12535.0,
+    "expenses": 5857.0,
+    "cash_on_hand": 113409.0,
+    "accounts_receivable": 7432.0,
+    "inventory_value": 8581.0,
+    "notes": "Post-harvest sales and maintenance"
+  },
+  {
+    "id": 2025049,
+    "entry_date": "2025-12-05T00:00:00.000Z",
+    "sales": 10604.0,
+    "expenses": 6137.0,
+    "cash_on_hand": 116296.0,
+    "accounts_receivable": 4892.0,
+    "inventory_value": 7684.0,
+    "notes": "Post-harvest sales and maintenance"
+  },
+  {
+    "id": 2025050,
+    "entry_date": "2025-12-12T00:00:00.000Z",
+    "sales": 10598.0,
+    "expenses": 6557.0,
+    "cash_on_hand": 119056.0,
+    "accounts_receivable": 6299.0,
+    "inventory_value": 8818.0,
+    "notes": "Post-harvest sales and maintenance"
+  },
+  {
+    "id": 2025051,
+    "entry_date": "2025-12-19T00:00:00.000Z",
+    "sales": 10516.0,
+    "expenses": 5944.0,
+    "cash_on_hand": 121310.0,
+    "accounts_receivable": 6174.0,
+    "inventory_value": 7759.0,
+    "notes": "Post-harvest sales and maintenance"
+  },
+  {
+    "id": 2025052,
+    "entry_date": "2025-12-26T00:00:00.000Z",
+    "sales": 11537.0,
+    "expenses": 6235.0,
+    "cash_on_hand": 124312.0,
+    "accounts_receivable": 6297.0,
+    "inventory_value": 8747.0,
+    "notes": "Post-harvest sales and maintenance"
+  }
+]

@@ -187,11 +187,219 @@
         <div id="page-container">
 
           <div class="page-view active" id="page-dashboard">
-            <div class="page-title">Dashboard</div>
-            <div class="page-subtitle">Welcome to FarmDS — your farm data system</div>
-            <div class="placeholder-card">
-              <span class="placeholder-icon">🏠</span>
-              Dashboard content coming soon
+            <div class="dashboard-shell">
+              <div class="dashboard-toolbar">
+                <div class="period-chips" role="tablist" aria-label="Time period filters">
+                  <button type="button" class="period-chip" data-period="today">Today</button>
+                  <button type="button" class="period-chip" data-period="week">This week</button>
+                  <button type="button" class="period-chip active" data-period="month">This month</button>
+                  <button type="button" class="period-chip" data-period="year">This year</button>
+                  <button type="button" class="period-chip" data-period="custom">Custom range</button>
+                </div>
+                <div class="dashboard-toolbar-right">
+                  <div class="custom-range-controls" aria-label="Custom date range filters">
+                    <label class="custom-range-label" for="custom-range-from">From</label>
+                    <input type="date" id="custom-range-from" class="custom-range-input" />
+                    <label class="custom-range-label" for="custom-range-to">To</label>
+                    <input type="date" id="custom-range-to" class="custom-range-input" />
+                    <button type="button" class="dashboard-btn range-preset-btn" data-range-preset="last-7">Last 7d</button>
+                    <button type="button" class="dashboard-btn range-preset-btn" data-range-preset="last-30">Last 30d</button>
+                    <button type="button" class="dashboard-btn range-preset-btn" data-range-preset="previous-month">Prev month</button>
+                    <button type="button" class="dashboard-btn range-preset-btn" data-range-preset="previous-week">Prev week</button>
+                    <button type="button" class="dashboard-btn range-preset-btn" data-range-preset="qtd">QTD</button>
+                    <button type="button" class="dashboard-btn" id="apply-custom-range-btn">Apply</button>
+                    <button type="button" class="dashboard-btn" id="clear-custom-range-btn">Clear</button>
+                  </div>
+                  <span class="dashboard-import-chip" id="import-log-chip">Import log: none</span>
+                  <span class="dashboard-date-chip" id="kpi-updated-date">May 06, 2026</span>
+                  <button type="button" class="dashboard-btn" id="export-json-btn">Export JSON</button>
+                  <button type="button" class="dashboard-btn" id="import-json-btn">Import JSON</button>
+                  <button type="button" class="dashboard-btn dashboard-btn-primary" id="log-entry-btn">Log Entry</button>
+                </div>
+              </div>
+
+              <div class="dashboard-header-row">
+                <div>
+                  <h2 class="dashboard-title">Financial Overview</h2>
+                  <p class="dashboard-subtitle">Period: <span id="summary-period-label">This month</span> | Last updated: <span id="summary-date">-</span></p>
+                </div>
+              </div>
+
+              <div class="kpi-grid">
+                <article class="kpi-card">
+                  <div class="kpi-title">Sales</div>
+                  <div class="kpi-value" id="summary-sales">0.00</div>
+                  <div class="kpi-meta">Total revenue this period</div>
+                </article>
+                <article class="kpi-card">
+                  <div class="kpi-title">Expenses</div>
+                  <div class="kpi-value" id="summary-expenses">0.00</div>
+                  <div class="kpi-meta">Operational and supply costs</div>
+                </article>
+                <article class="kpi-card">
+                  <div class="kpi-title">Net Income</div>
+                  <div class="kpi-value" id="summary-net-income">0.00</div>
+                  <div class="kpi-meta">Sales minus expenses</div>
+                </article>
+                <article class="kpi-card">
+                  <div class="kpi-title">Cash on Hand</div>
+                  <div class="kpi-value" id="summary-cash">0.00</div>
+                  <div class="kpi-meta">Available liquid cash</div>
+                </article>
+                <article class="kpi-card">
+                  <div class="kpi-title">Accounts Receivable</div>
+                  <div class="kpi-value" id="kpi-receivable">0.00</div>
+                  <div class="kpi-meta">Money owed to the business</div>
+                </article>
+                <article class="kpi-card">
+                  <div class="kpi-title">Inventory Value</div>
+                  <div class="kpi-value" id="kpi-inventory">0.00</div>
+                  <div class="kpi-meta">Goods and supplies invested</div>
+                </article>
+              </div>
+
+              <section class="dashboard-card dashboard-reports-card">
+                <div class="dashboard-report-tabs" role="tablist" aria-label="Dashboard reports">
+                  <button type="button" class="report-tab active" data-report-tab="overview">Overview</button>
+                  <button type="button" class="report-tab" data-report-tab="sales-expenses">Sales and Expenses</button>
+                  <button type="button" class="report-tab" data-report-tab="cash-flow">Cash Flow</button>
+                  <button type="button" class="report-tab" data-report-tab="history">Entry History</button>
+                </div>
+
+                <div class="report-panel active" id="report-overview">
+                  <div class="overview-headline">
+                    <p class="report-line"><strong>Total Entries:</strong> <span id="overview-total-entries">0</span></p>
+                    <p class="report-line"><strong>Latest Net Income:</strong> <span id="overview-latest-net">0.00</span></p>
+                    <p class="report-line"><strong>Latest Total Assets:</strong> <span id="overview-latest-assets">0.00</span></p>
+                  </div>
+                  <div class="overview-charts-grid">
+                    <div class="chart-card" id="card-overview-sales-expenses">
+                      <button type="button" class="dashboard-btn chart-fullscreen-btn" data-target-card="card-overview-sales-expenses" aria-label="Enter fullscreen" title="Enter fullscreen"><span class="fullscreen-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v6"/><path d="M4 4l7 7"/><path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M4 14v6h6"/><path d="M4 20l7-7"/><path d="M20 14v6h-6"/><path d="M20 20l-7-7"/></svg></span></button>
+                      <h4>Sales vs Expenses</h4>
+                      <div class="overview-bar-chart" id="overview-bar-chart"></div>
+                    </div>
+                    <div class="chart-card" id="card-overview-assets">
+                      <button type="button" class="dashboard-btn chart-fullscreen-btn" data-target-card="card-overview-assets" aria-label="Enter fullscreen" title="Enter fullscreen"><span class="fullscreen-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v6"/><path d="M4 4l7 7"/><path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M4 14v6h6"/><path d="M4 20l7-7"/><path d="M20 14v6h-6"/><path d="M20 20l-7-7"/></svg></span></button>
+                      <h4>Asset Allocation (Latest)</h4>
+                      <div class="asset-pie" id="asset-pie"></div>
+                      <div class="asset-legend">
+                        <span class="legend-item"><i class="swatch swatch-cash"></i>Cash: <strong id="asset-cash-label">0.00</strong></span>
+                        <span class="legend-item"><i class="swatch swatch-receivable"></i>Receivables: <strong id="asset-receivable-label">0.00</strong></span>
+                        <span class="legend-item"><i class="swatch swatch-inventory"></i>Inventory: <strong id="asset-inventory-label">0.00</strong></span>
+                      </div>
+                      <p class="asset-total">Total Assets: <strong id="summary-assets">0.00</strong></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="report-panel" id="report-sales-expenses">
+                  <div class="chart-card" id="card-report-sales-expenses">
+                    <button type="button" class="dashboard-btn chart-fullscreen-btn" data-target-card="card-report-sales-expenses" aria-label="Enter fullscreen" title="Enter fullscreen"><span class="fullscreen-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v6"/><path d="M4 4l7 7"/><path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M4 14v6h6"/><path d="M4 20l7-7"/><path d="M20 14v6h-6"/><path d="M20 20l-7-7"/></svg></span></button>
+                    <h4>Sales and Expenses Trend</h4>
+                    <div class="chart-svg-wrap" id="sales-expenses-chart"></div>
+                    <div class="asset-legend">
+                      <span class="legend-item toggleable" role="button" tabindex="0" aria-pressed="true" data-legend-chart="sales-expenses" data-series="Sales"><i class="swatch swatch-sales"></i>Sales</span>
+                      <span class="legend-item toggleable" role="button" tabindex="0" aria-pressed="true" data-legend-chart="sales-expenses" data-series="Expenses"><i class="swatch swatch-expenses"></i>Expenses</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="report-panel" id="report-cash-flow">
+                  <div class="overview-charts-grid cashflow-grid">
+                    <div class="chart-card" id="card-report-cash-trend">
+                      <button type="button" class="dashboard-btn chart-fullscreen-btn" data-target-card="card-report-cash-trend" aria-label="Enter fullscreen" title="Enter fullscreen"><span class="fullscreen-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v6"/><path d="M4 4l7 7"/><path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M4 14v6h6"/><path d="M4 20l7-7"/><path d="M20 14v6h-6"/><path d="M20 20l-7-7"/></svg></span></button>
+                      <h4>Cash on Hand Trend</h4>
+                      <div class="chart-svg-wrap" id="cash-trend-chart"></div>
+                    </div>
+                    <div class="chart-card" id="card-report-asset-breakdown">
+                      <button type="button" class="dashboard-btn chart-fullscreen-btn" data-target-card="card-report-asset-breakdown" aria-label="Enter fullscreen" title="Enter fullscreen"><span class="fullscreen-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v6"/><path d="M4 4l7 7"/><path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M4 14v6h6"/><path d="M4 20l7-7"/><path d="M20 14v6h-6"/><path d="M20 20l-7-7"/></svg></span></button>
+                      <h4>Asset Breakdown Over Time</h4>
+                      <div class="chart-svg-wrap" id="asset-breakdown-chart"></div>
+                      <div class="asset-legend">
+                        <span class="legend-item toggleable" role="button" tabindex="0" aria-pressed="true" data-legend-chart="asset-breakdown" data-series="Cash"><i class="swatch swatch-cash"></i>Cash</span>
+                        <span class="legend-item toggleable" role="button" tabindex="0" aria-pressed="true" data-legend-chart="asset-breakdown" data-series="Inventory"><i class="swatch swatch-inventory"></i>Inventory</span>
+                        <span class="legend-item toggleable" role="button" tabindex="0" aria-pressed="true" data-legend-chart="asset-breakdown" data-series="Receivables"><i class="swatch swatch-receivable"></i>Receivables</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="cashflow-stats">
+                    <p class="report-line"><strong>Inflow:</strong> <span id="cash-inflow">0.00</span></p>
+                    <p class="report-line"><strong>Outflow:</strong> <span id="cash-outflow">0.00</span></p>
+                    <p class="report-line"><strong>Net:</strong> <span id="cash-net">0.00</span></p>
+                  </div>
+                </div>
+
+                <div class="report-panel" id="report-history">
+                  <div class="history-table-wrap">
+                    <table class="history-table">
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Sales</th>
+                          <th>Expenses</th>
+                          <th>Net Income</th>
+                          <th>Total Assets</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody id="history-table-body">
+                        <tr>
+                          <td colspan="6" class="history-empty">No snapshots yet.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+
+              <section class="dashboard-card dashboard-entry-card" id="dashboard-entry-card">
+                <div class="dashboard-card-title">Log Financial Snapshot</div>
+                <form id="dashboard-entry-form" class="dashboard-form" novalidate>
+                  <input type="hidden" id="snapshot-id" />
+
+                  <div class="dashboard-grid dashboard-grid-3">
+                    <label class="dashboard-field">
+                      <span>Entry Date</span>
+                      <input id="entry-date" type="date" required />
+                    </label>
+                    <label class="dashboard-field">
+                      <span>Sales</span>
+                      <input id="sales" type="number" step="0.01" min="0" placeholder="0.00" />
+                    </label>
+                    <label class="dashboard-field">
+                      <span>Expenses</span>
+                      <input id="expenses" type="number" step="0.01" min="0" placeholder="0.00" />
+                    </label>
+                  </div>
+
+                  <div class="dashboard-grid dashboard-grid-3">
+                    <label class="dashboard-field">
+                      <span>Cash on Hand</span>
+                      <input id="cash-on-hand" type="number" step="0.01" min="0" placeholder="0.00" />
+                    </label>
+                    <label class="dashboard-field">
+                      <span>Accounts Receivable</span>
+                      <input id="accounts-receivable" type="number" step="0.01" min="0" placeholder="0.00" />
+                    </label>
+                    <label class="dashboard-field">
+                      <span>Inventory Value</span>
+                      <input id="inventory-value" type="number" step="0.01" min="0" placeholder="0.00" />
+                    </label>
+                  </div>
+
+                  <label class="dashboard-field">
+                    <span>Notes</span>
+                    <textarea id="notes" rows="3" placeholder="Optional notes for this snapshot"></textarea>
+                  </label>
+
+                  <div class="dashboard-actions">
+                    <button type="submit" class="dashboard-btn dashboard-btn-primary" id="save-snapshot-btn">Save Snapshot</button>
+                    <button type="button" class="dashboard-btn" id="clear-form-btn">Clear</button>
+                  </div>
+
+                  <p id="dashboard-form-message" class="dashboard-form-message" aria-live="polite"></p>
+                </form>
+              </section>
             </div>
           </div>
 
@@ -327,6 +535,8 @@
     </div>
 
   </div><!-- /app -->
+
+  <div id="toast-region" aria-live="polite" aria-atomic="false"></div>
 
   <script src="js/renderer.js"></script>
 </body>
