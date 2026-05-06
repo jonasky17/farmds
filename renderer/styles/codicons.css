@@ -1,0 +1,58 @@
+/* Codicons — VS Code's official icon font (MIT License)
+ * Source: @vscode/codicons
+ * Browse all icons: https://microsoft.github.io/vscode-codicons/dist/codicon.html
+ */
+@font-face {
+  font-family: 'codicon';
+  font-display: block;
+  src: url('../assets/fonts/codicon.ttf') format('truetype');
+}
+
+.codicon {
+  font-family: 'codicon';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-block;
+  text-decoration: none;
+  text-rendering: auto;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* Icon size helpers */
+.codicon-sm  { font-size: 12px; }
+.codicon-md  { font-size: 16px; }
+.codicon-lg  { font-size: 20px; }
+.codicon-xl  { font-size: 24px; }
+
+/* ── Individual icon mappings (subset used in FarmDS) ──────── */
+/* Full list: node_modules/@vscode/codicons/src/icons.json     */
+
+.codicon-files::before                { content: "\eaf0"; }
+.codicon-package::before              { content: "\eb29"; }
+.codicon-graph::before                { content: "\eb03"; }
+.codicon-calendar::before             { content: "\eab0"; }
+.codicon-settings-gear::before        { content: "\eb51"; }
+.codicon-home::before                 { content: "\eb06"; }
+.codicon-symbol-namespace::before     { content: "\ea8b"; }
+.codicon-heart::before                { content: "\eb05"; }
+.codicon-map::before                  { content: "\ec05"; }
+.codicon-layers::before               { content: "\ebd2"; }
+.codicon-tools::before                { content: "\eb6d"; }
+.codicon-inbox::before                { content: "\eb09"; }
+.codicon-graph-line::before           { content: "\ebe2"; }
+.codicon-credit-card::before          { content: "\eac9"; }
+.codicon-list-ordered::before         { content: "\eb16"; }
+.codicon-color-mode::before           { content: "\eac6"; }
+.codicon-account::before              { content: "\eb99"; }
+.codicon-close::before                { content: "\ea76"; }
+.codicon-chevron-down::before         { content: "\eab4"; }
+.codicon-chevron-right::before        { content: "\eab6"; }
+.codicon-chrome-minimize::before      { content: "\eaba"; }
+.codicon-chrome-maximize::before      { content: "\eab9"; }
+.codicon-chrome-close::before         { content: "\eab8"; }
+.codicon-source-control::before       { content: "\ea68"; }

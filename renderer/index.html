@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FarmDS</title>
+  <link rel="stylesheet" href="styles/themes.css" />
+  <link rel="stylesheet" href="styles/codicons.css" />
+  <link rel="stylesheet" href="styles/layout.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ── Title Bar ─────────────────────────────────────────── -->
+    <div id="title-bar">
+      <div class="title-left">
+        <span class="title-app-icon"><i class="codicon codicon-symbol-field" style="font-size:15px;"></i></span>
+      </div>
+      <span class="title-app-name">FarmDS — Farm Data System</span>
+      <div class="title-controls">
+        <button id="btn-minimize" title="Minimize"><i class="codicon codicon-chrome-minimize"></i></button>
+        <button id="btn-maximize" title="Maximize"><i class="codicon codicon-chrome-maximize"></i></button>
+        <button id="btn-close" class="close" title="Close"><i class="codicon codicon-chrome-close"></i></button>
+      </div>
+    </div>
+
+    <!-- ── Workbench ─────────────────────────────────────────── -->
+    <div id="workbench">
+
+      <!-- Activity Bar -->
+      <div id="activity-bar">
+        <div class="activity-bar-top">
+
+          <div class="activity-item active" data-view="explorer" title="Explorer">
+            <i class="codicon codicon-files codicon-lg"></i>
+          </div>
+
+          <div class="activity-item" data-view="inventory" title="Inventory">
+            <i class="codicon codicon-package codicon-lg"></i>
+          </div>
+
+          <div class="activity-item" data-view="reports" title="Reports">
+            <i class="codicon codicon-graph codicon-lg"></i>
+          </div>
+
+          <div class="activity-item" data-view="calendar" title="Calendar">
+            <i class="codicon codicon-calendar codicon-lg"></i>
+          </div>
+
+        </div>
+
+        <div class="activity-bar-bottom">
+          <div class="activity-item" data-view="settings" title="Settings">
+            <i class="codicon codicon-settings-gear codicon-lg"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side Bar -->
+      <div id="sidebar">
+        <div class="sidebar-title" id="sidebar-title">EXPLORER</div>
+
+        <div class="sidebar-nav" id="sidebar-nav">
+          <!-- Explorer view nav -->
+          <div class="sidebar-view" id="view-explorer">
+            <div class="sidebar-section-header" data-section="overview">
+              <i class="codicon codicon-chevron-down chevron"></i>
+              OVERVIEW
+            </div>
+            <div class="section-items" id="section-overview">
+              <div class="nav-item active" data-page="dashboard">
+                <i class="codicon codicon-home nav-icon"></i>
+                <span class="nav-label">Dashboard</span>
+              </div>
+            </div>
+
+            <div class="sidebar-section-header" data-section="farm">
+              <i class="codicon codicon-chevron-down chevron"></i>
+              FARM
+            </div>
+            <div class="section-items" id="section-farm">
+              <div class="nav-item" data-page="crops">
+                <i class="codicon codicon-symbol-namespace nav-icon"></i>
+                <span class="nav-label">Crops</span>
+              </div>
+              <div class="nav-item" data-page="livestock">
+                <i class="codicon codicon-heart nav-icon"></i>
+                <span class="nav-label">Livestock</span>
+              </div>
+              <div class="nav-item" data-page="fields">
+                <i class="codicon codicon-map nav-icon"></i>
+                <span class="nav-label">Fields</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inventory view nav -->
+          <div class="sidebar-view" id="view-inventory" style="display:none;">
+            <div class="sidebar-section-header" data-section="stock">
+              <i class="codicon codicon-chevron-down chevron"></i>
+              STOCK
+            </div>
+            <div class="section-items" id="section-stock">
+              <div class="nav-item" data-page="seeds">
+                <i class="codicon codicon-layers nav-icon"></i>
+                <span class="nav-label">Seeds</span>
+                <span class="nav-badge">12</span>
+              </div>
+              <div class="nav-item" data-page="equipment">
+                <i class="codicon codicon-tools nav-icon"></i>
+                <span class="nav-label">Equipment</span>
+              </div>
+              <div class="nav-item" data-page="supplies">
+                <i class="codicon codicon-inbox nav-icon"></i>
+                <span class="nav-label">Supplies</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reports view nav -->
+          <div class="sidebar-view" id="view-reports" style="display:none;">
+            <div class="sidebar-section-header" data-section="analytics">
+              <i class="codicon codicon-chevron-down chevron"></i>
+              ANALYTICS
+            </div>
+            <div class="section-items" id="section-analytics">
+              <div class="nav-item" data-page="yield-report">
+                <i class="codicon codicon-graph-line nav-icon"></i>
+                <span class="nav-label">Yield Report</span>
+              </div>
+              <div class="nav-item" data-page="expense-report">
+                <i class="codicon codicon-credit-card nav-icon"></i>
+                <span class="nav-label">Expense Report</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calendar view nav -->
+          <div class="sidebar-view" id="view-calendar" style="display:none;">
+            <div class="sidebar-section-header" data-section="schedule">
+              <i class="codicon codicon-chevron-down chevron"></i>
+              SCHEDULE
+            </div>
+            <div class="section-items" id="section-schedule">
+              <div class="nav-item" data-page="planting-schedule">
+                <i class="codicon codicon-list-ordered nav-icon"></i>
+                <span class="nav-label">Planting Schedule</span>
+              </div>
+              <div class="nav-item" data-page="harvest-schedule">
+                <i class="codicon codicon-calendar nav-icon"></i>
+                <span class="nav-label">Harvest Schedule</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings view nav -->
+          <div class="sidebar-view" id="view-settings" style="display:none;">
+            <div class="sidebar-section-header" data-section="preferences">
+              <i class="codicon codicon-chevron-down chevron"></i>
+              PREFERENCES
+            </div>
+            <div class="section-items" id="section-preferences">
+              <div class="nav-item" data-page="appearance">
+                <i class="codicon codicon-color-mode nav-icon"></i>
+                <span class="nav-label">Appearance</span>
+              </div>
+              <div class="nav-item" data-page="account">
+                <i class="codicon codicon-account nav-icon"></i>
+                <span class="nav-label">Account</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resize handle -->
+        <div class="sidebar-resize-handle" id="sidebar-resize"></div>
+      </div>
+
+      <!-- Main Content -->
+      <div id="main-content">
+        <!-- Tabs -->
+        <div id="content-tabs"></div>
+
+        <!-- Page container -->
+        <div id="page-container">
+
+          <div class="page-view active" id="page-dashboard">
+            <div class="page-title">Dashboard</div>
+            <div class="page-subtitle">Welcome to FarmDS — your farm data system</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">🏠</span>
+              Dashboard content coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-crops">
+            <div class="page-title">Crops</div>
+            <div class="page-subtitle">Manage your crop records</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">🌱</span>
+              Crops module coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-livestock">
+            <div class="page-title">Livestock</div>
+            <div class="page-subtitle">Track your animals</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">🐄</span>
+              Livestock module coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-fields">
+            <div class="page-title">Fields</div>
+            <div class="page-subtitle">Manage your field plots</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">🗺️</span>
+              Fields module coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-seeds">
+            <div class="page-title">Seeds Inventory</div>
+            <div class="page-subtitle">Seed stock management</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">🌾</span>
+              Seeds inventory coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-equipment">
+            <div class="page-title">Equipment</div>
+            <div class="page-subtitle">Equipment tracking & maintenance</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">🚜</span>
+              Equipment module coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-supplies">
+            <div class="page-title">Supplies</div>
+            <div class="page-subtitle">General supplies inventory</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">📦</span>
+              Supplies module coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-yield-report">
+            <div class="page-title">Yield Report</div>
+            <div class="page-subtitle">Crop yield analytics</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">📊</span>
+              Yield reports coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-expense-report">
+            <div class="page-title">Expense Report</div>
+            <div class="page-subtitle">Farm expenditure analytics</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">💰</span>
+              Expense reports coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-planting-schedule">
+            <div class="page-title">Planting Schedule</div>
+            <div class="page-subtitle">Plan your planting calendar</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">📅</span>
+              Planting schedule coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-harvest-schedule">
+            <div class="page-title">Harvest Schedule</div>
+            <div class="page-subtitle">Plan your harvest calendar</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">🗓️</span>
+              Harvest schedule coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-appearance">
+            <div class="page-title">Appearance</div>
+            <div class="page-subtitle">Customize the look and feel</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">🎨</span>
+              Appearance settings coming soon
+            </div>
+          </div>
+
+          <div class="page-view" id="page-account">
+            <div class="page-title">Account</div>
+            <div class="page-subtitle">Manage your account</div>
+            <div class="placeholder-card">
+              <span class="placeholder-icon">👤</span>
+              Account settings coming soon
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div><!-- /workbench -->
+
+    <!-- ── Status Bar ─────────────────────────────────────────── -->
+    <div id="status-bar">
+      <div class="status-bar-left">
+        <div class="status-item" id="status-branch">
+          <i class="codicon codicon-source-control"></i>
+          <span>FarmDS v1.0.0</span>
+        </div>
+      </div>
+      <div class="status-bar-right">
+        <button id="theme-toggle" title="Toggle Light/Dark Theme">
+          <i id="theme-icon" class="codicon codicon-color-mode"></i>
+          <span id="theme-label">Light Mode</span>
+        </button>
+        <div class="status-item">
+          <span id="status-time"></span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app -->
+
+  <script src="js/renderer.js"></script>
+</body>
+</html>

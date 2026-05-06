@@ -1,0 +1,520 @@
+/* ─── Reset & Base ──────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+}
+
+/* ─── App Shell ─────────────────────────────────────────────── */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* ─── Title Bar (custom, frameless) ────────────────────────── */
+#title-bar {
+  display: flex;
+  align-items: center;
+  height: 35px;
+  background: var(--vscode-titleBar-activeBackground);
+  color: var(--vscode-titleBar-activeForeground);
+  -webkit-app-region: drag;
+  flex-shrink: 0;
+  padding: 0 12px;
+  gap: 8px;
+  border-bottom: 1px solid var(--vscode-titleBar-border, transparent);
+  position: relative;
+}
+
+#title-bar .title-app-name {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.9;
+  flex: 1;
+  text-align: center;
+  pointer-events: none;
+}
+
+#title-bar .title-controls {
+  display: flex;
+  gap: 4px;
+  -webkit-app-region: no-drag;
+  margin-left: auto;
+}
+
+#title-bar .title-controls button {
+  width: 28px;
+  height: 22px;
+  background: transparent;
+  border: none;
+  color: var(--vscode-titleBar-activeForeground);
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: background 0.15s;
+}
+
+#title-bar .title-controls button:hover {
+  background: var(--vscode-statusBarItem-hoverBackground);
+}
+
+#title-bar .title-controls button.close:hover {
+  background: #e81123;
+  color: #ffffff;
+}
+
+.title-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  -webkit-app-region: no-drag;
+}
+
+.title-app-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+/* ─── Workbench (below title bar) ──────────────────────────── */
+#workbench {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ─── Activity Bar ──────────────────────────────────────────── */
+#activity-bar {
+  width: 48px;
+  flex-shrink: 0;
+  background: var(--vscode-activityBar-background);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+  border-right: 1px solid var(--vscode-activityBar-border, transparent);
+  overflow: hidden;
+}
+
+.activity-bar-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  gap: 2px;
+  padding-top: 4px;
+}
+
+.activity-bar-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-bottom: 8px;
+}
+
+.activity-item {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--vscode-activityBar-inactiveForeground);
+  transition: color 0.1s;
+  border-left: 2px solid transparent;
+}
+
+.activity-item:hover {
+  color: var(--vscode-activityBar-foreground);
+}
+
+.activity-item.active {
+  color: var(--vscode-activityBar-foreground);
+  border-left-color: var(--vscode-activityBar-activeBorder);
+}
+
+.activity-item svg,
+.activity-item .codicon {
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+/* Activity bar badge */
+.activity-badge {
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  background: var(--vscode-activityBarBadge-background);
+  color: var(--vscode-activityBarBadge-foreground);
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+/* ─── Side Bar ──────────────────────────────────────────────── */
+#sidebar {
+  width: 240px;
+  min-width: 160px;
+  max-width: 480px;
+  background: var(--vscode-sideBar-background);
+  border-right: 1px solid var(--vscode-sideBar-border, transparent);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+  transition: width 0.15s ease;
+}
+
+#sidebar.collapsed {
+  width: 0;
+}
+
+/* Sidebar title (view header) */
+.sidebar-title {
+  padding: 0 12px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vscode-sideBarTitle-foreground);
+  flex-shrink: 0;
+}
+
+/* Sidebar section headers */
+.sidebar-section-header {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--vscode-sideBarSectionHeader-foreground);
+  background: var(--vscode-sideBarSectionHeader-background);
+  border-top: 1px solid var(--vscode-sideBarSectionHeader-border);
+  cursor: pointer;
+  user-select: none;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sidebar-section-header .chevron {
+  font-size: 10px;
+  transition: transform 0.15s;
+  display: inline-flex;
+  align-items: center;
+}
+
+.sidebar-section-header.collapsed .chevron {
+  transform: rotate(-90deg);
+}
+
+/* Sidebar nav list */
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: var(--vscode-scrollbarSlider-background);
+  border-radius: 4px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: var(--vscode-scrollbarSlider-hoverBackground);
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Navigation items */
+.nav-item {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 12px 0 20px;
+  cursor: pointer;
+  color: var(--vscode-sideBar-foreground);
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: none;
+  border-left: 2px solid transparent;
+  font-size: 13px;
+}
+
+.nav-item:hover {
+  background: var(--vscode-list-hoverBackground);
+  color: var(--vscode-list-hoverForeground);
+}
+
+.nav-item.active {
+  background: var(--vscode-list-activeSelectionBackground);
+  color: var(--vscode-list-activeSelectionForeground);
+}
+
+.nav-item .nav-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.nav-item .nav-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-item .nav-badge {
+  flex-shrink: 0;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+}
+
+/* Sidebar resize handle */
+.sidebar-resize-handle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  cursor: ew-resize;
+  z-index: 10;
+}
+
+.sidebar-resize-handle:hover,
+.sidebar-resize-handle.dragging {
+  background: var(--vscode-sash-hoverBorder);
+}
+
+/* ─── Main Content Area ─────────────────────────────────────── */
+#main-content {
+  flex: 1;
+  background: var(--vscode-editor-background);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Content tabs bar */
+#content-tabs {
+  height: 35px;
+  background: var(--vscode-editor-background);
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  flex-shrink: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+#content-tabs::-webkit-scrollbar {
+  height: 3px;
+}
+
+.content-tab {
+  display: flex;
+  align-items: center;
+  height: 35px;
+  padding: 0 20px;
+  font-size: 13px;
+  color: var(--vscode-panelTitle-inactiveForeground);
+  cursor: pointer;
+  border-right: 1px solid var(--vscode-panel-border);
+  white-space: nowrap;
+  gap: 6px;
+  flex-shrink: 0;
+  border-bottom: 2px solid transparent;
+  transition: color 0.1s;
+  background: transparent;
+  position: relative;
+}
+
+.content-tab:hover {
+  color: var(--vscode-panelTitle-activeForeground);
+  background: var(--vscode-list-hoverBackground);
+}
+
+.content-tab.active {
+  color: var(--vscode-panelTitle-activeForeground);
+  border-bottom-color: var(--vscode-panelTitle-activeBorder);
+  background: var(--vscode-editor-background);
+}
+
+/* Page views */
+#page-container {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.page-view {
+  position: absolute;
+  inset: 0;
+  padding: 24px;
+  overflow-y: auto;
+  display: none;
+  color: var(--vscode-editor-foreground);
+}
+
+.page-view.active {
+  display: block;
+}
+
+.page-view::-webkit-scrollbar {
+  width: 8px;
+}
+
+.page-view::-webkit-scrollbar-thumb {
+  background: var(--vscode-scrollbarSlider-background);
+  border-radius: 4px;
+}
+
+.page-view::-webkit-scrollbar-thumb:hover {
+  background: var(--vscode-scrollbarSlider-hoverBackground);
+}
+
+/* Page headings */
+.page-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--vscode-editor-foreground);
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--vscode-disabledForeground);
+  margin-bottom: 24px;
+}
+
+/* Empty state placeholder */
+.placeholder-card {
+  border: 1px dashed var(--vscode-panel-border);
+  border-radius: 6px;
+  padding: 40px;
+  text-align: center;
+  color: var(--vscode-disabledForeground);
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.placeholder-card .placeholder-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+  display: block;
+  color: var(--vscode-disabledForeground);
+}
+
+/* ─── Status Bar ────────────────────────────────────────────── */
+#status-bar {
+  height: 22px;
+  background: var(--vscode-statusBar-background);
+  color: var(--vscode-statusBar-foreground);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  font-size: 12px;
+  flex-shrink: 0;
+  border-top: 1px solid var(--vscode-statusBar-border, transparent);
+}
+
+.status-bar-left,
+.status-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 6px;
+  gap: 4px;
+  cursor: pointer;
+  border-radius: 0;
+  font-size: 12px;
+}
+
+.status-item:hover {
+  background: var(--vscode-statusBarItem-hoverBackground);
+}
+
+/* ─── Utility ───────────────────────────────────────────────── */
+button {
+  cursor: pointer;
+}
+
+/* Theme toggle button in status bar */
+#theme-toggle {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 6px;
+  gap: 4px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--vscode-statusBar-foreground);
+  font-size: 12px;
+}
+
+#theme-toggle:hover {
+  background: var(--vscode-statusBarItem-hoverBackground);
+}

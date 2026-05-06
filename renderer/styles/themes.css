@@ -1,0 +1,243 @@
+/*
+ * VS Code–accurate color tokens as CSS custom properties.
+ * Two data-theme values are supported:  data-theme="dark"  |  data-theme="light"
+ * Token names mirror the official VS Code Theme Color Reference:
+ * https://code.visualstudio.com/api/references/theme-color
+ */
+
+/* ─────────────────────────────────────────────
+   DARK MODERN  (default)
+   ───────────────────────────────────────────── */
+:root,
+[data-theme="dark"] {
+  /* Base */
+  --vscode-foreground:                       #cccccc;
+  --vscode-disabledForeground:               #cccccc80;
+  --vscode-focusBorder:                      #007fd4;
+  --vscode-selection-background:             #264f78;
+  --vscode-icon-foreground:                  #c5c5c5;
+  --vscode-sash-hoverBorder:                 #007fd4;
+
+  /* Editor */
+  --vscode-editor-background:                #1e1e1e;
+  --vscode-editor-foreground:                #d4d4d4;
+  --vscode-editorLineNumber-foreground:      #858585;
+  --vscode-editorLineNumber-activeForeground:#c6c6c6;
+
+  /* Title Bar */
+  --vscode-titleBar-activeBackground:        #3c3c3c;
+  --vscode-titleBar-activeForeground:        #cccccc;
+  --vscode-titleBar-inactiveBackground:      #3c3c3c99;
+  --vscode-titleBar-inactiveForeground:      #cccccc99;
+  --vscode-titleBar-border:                  transparent;
+
+  /* Activity Bar */
+  --vscode-activityBar-background:           #333333;
+  --vscode-activityBar-foreground:           #ffffff;
+  --vscode-activityBar-inactiveForeground:   #ffffff66;
+  --vscode-activityBar-border:               transparent;
+  --vscode-activityBar-activeBorder:         #ffffff;
+  --vscode-activityBar-activeBackground:     transparent;
+  --vscode-activityBarBadge-background:      #007acc;
+  --vscode-activityBarBadge-foreground:      #ffffff;
+
+  /* Side Bar */
+  --vscode-sideBar-background:               #252526;
+  --vscode-sideBar-foreground:               #cccccc;
+  --vscode-sideBar-border:                   transparent;
+  --vscode-sideBarTitle-foreground:          #bbbbbb;
+  --vscode-sideBarSectionHeader-background:  #00000000;
+  --vscode-sideBarSectionHeader-foreground:  #bbbbbb;
+  --vscode-sideBarSectionHeader-border:      #cccccc1a;
+
+  /* Lists & Trees */
+  --vscode-list-activeSelectionBackground:   #094771;
+  --vscode-list-activeSelectionForeground:   #ffffff;
+  --vscode-list-inactiveSelectionBackground: #37373d;
+  --vscode-list-hoverBackground:             #2a2d2e;
+  --vscode-list-hoverForeground:             #cccccc;
+  --vscode-list-highlightForeground:         #2aaaff;
+
+  /* Input */
+  --vscode-input-background:                 #3c3c3c;
+  --vscode-input-foreground:                 #cccccc;
+  --vscode-input-border:                     transparent;
+  --vscode-input-placeholderForeground:      #cccccc80;
+
+  /* Button */
+  --vscode-button-background:                #0e639c;
+  --vscode-button-foreground:                #ffffff;
+  --vscode-button-hoverBackground:           #1177bb;
+  --vscode-button-secondaryBackground:       #3a3d41;
+  --vscode-button-secondaryForeground:       #ffffff;
+  --vscode-button-secondaryHoverBackground:  #45494e;
+
+  /* Badge */
+  --vscode-badge-background:                 #4d4d4d;
+  --vscode-badge-foreground:                 #ffffff;
+
+  /* Status Bar */
+  --vscode-statusBar-background:             #007acc;
+  --vscode-statusBar-foreground:             #ffffff;
+  --vscode-statusBar-border:                 transparent;
+  --vscode-statusBar-debuggingBackground:    #cc6633;
+  --vscode-statusBarItem-hoverBackground:    #ffffff1a;
+  --vscode-statusBarItem-activeBackground:   #ffffff2e;
+
+  /* Panel */
+  --vscode-panel-background:                 #1e1e1e;
+  --vscode-panel-border:                     #808080;
+  --vscode-panelTitle-activeForeground:      #e7e7e7;
+  --vscode-panelTitle-inactiveForeground:    #e7e7e799;
+  --vscode-panelTitle-activeBorder:          #e7e7e7;
+
+  /* Scrollbar */
+  --vscode-scrollbarSlider-background:       #79797966;
+  --vscode-scrollbarSlider-hoverBackground:  #646464b3;
+  --vscode-scrollbarSlider-activeBackground: #bfbfbf66;
+
+  /* Widgets */
+  --vscode-editorWidget-background:          #252526;
+  --vscode-editorWidget-foreground:          #cccccc;
+  --vscode-editorWidget-border:              #454545;
+
+  /* Progress */
+  --vscode-progressBar-background:           #0e70c0;
+
+  /* Notifications */
+  --vscode-notifications-background:         #252526;
+  --vscode-notifications-foreground:         #cccccc;
+  --vscode-notifications-border:             #303031;
+
+  /* Menu */
+  --vscode-menu-background:                  #252526;
+  --vscode-menu-foreground:                  #cccccc;
+  --vscode-menu-selectionBackground:         #094771;
+  --vscode-menu-selectionForeground:         #ffffff;
+  --vscode-menu-separatorBackground:         #bbbbbb;
+
+  /* Text */
+  --vscode-textLink-foreground:              #3794ff;
+  --vscode-textLink-activeForeground:        #3794ff;
+  --vscode-textCodeBlock-background:         #0a0a0a66;
+  --vscode-textBlockQuote-background:        #7f7f7f1a;
+  --vscode-textBlockQuote-border:            #007acc80;
+}
+
+/* ─────────────────────────────────────────────
+   LIGHT MODERN
+   ───────────────────────────────────────────── */
+[data-theme="light"] {
+  /* Base */
+  --vscode-foreground:                       #616161;
+  --vscode-disabledForeground:               #61616180;
+  --vscode-focusBorder:                      #0090f1;
+  --vscode-selection-background:             #add6ff;
+  --vscode-icon-foreground:                  #424242;
+  --vscode-sash-hoverBorder:                 #0090f1;
+
+  /* Editor */
+  --vscode-editor-background:                #ffffff;
+  --vscode-editor-foreground:                #000000;
+  --vscode-editorLineNumber-foreground:      #237893;
+  --vscode-editorLineNumber-activeForeground:#0b216f;
+
+  /* Title Bar */
+  --vscode-titleBar-activeBackground:        #dddddd;
+  --vscode-titleBar-activeForeground:        #333333;
+  --vscode-titleBar-inactiveBackground:      #eeeeee;
+  --vscode-titleBar-inactiveForeground:      #33333399;
+  --vscode-titleBar-border:                  transparent;
+
+  /* Activity Bar */
+  --vscode-activityBar-background:           #2c2c2c;
+  --vscode-activityBar-foreground:           #ffffff;
+  --vscode-activityBar-inactiveForeground:   #ffffff66;
+  --vscode-activityBar-border:               transparent;
+  --vscode-activityBar-activeBorder:         #ffffff;
+  --vscode-activityBar-activeBackground:     transparent;
+  --vscode-activityBarBadge-background:      #007acc;
+  --vscode-activityBarBadge-foreground:      #ffffff;
+
+  /* Side Bar */
+  --vscode-sideBar-background:               #f3f3f3;
+  --vscode-sideBar-foreground:               #616161;
+  --vscode-sideBar-border:                   transparent;
+  --vscode-sideBarTitle-foreground:          #6f6f6f;
+  --vscode-sideBarSectionHeader-background:  #00000000;
+  --vscode-sideBarSectionHeader-foreground:  #6f6f6f;
+  --vscode-sideBarSectionHeader-border:      #6161611a;
+
+  /* Lists & Trees */
+  --vscode-list-activeSelectionBackground:   #0060c0;
+  --vscode-list-activeSelectionForeground:   #ffffff;
+  --vscode-list-inactiveSelectionBackground: #e4e6f1;
+  --vscode-list-hoverBackground:             #e8e8e8;
+  --vscode-list-hoverForeground:             #616161;
+  --vscode-list-highlightForeground:         #0066bf;
+
+  /* Input */
+  --vscode-input-background:                 #ffffff;
+  --vscode-input-foreground:                 #616161;
+  --vscode-input-border:                     #cecece;
+  --vscode-input-placeholderForeground:      #61616180;
+
+  /* Button */
+  --vscode-button-background:                #007acc;
+  --vscode-button-foreground:                #ffffff;
+  --vscode-button-hoverBackground:           #0062a3;
+  --vscode-button-secondaryBackground:       #5f6a79;
+  --vscode-button-secondaryForeground:       #ffffff;
+  --vscode-button-secondaryHoverBackground:  #4c5561;
+
+  /* Badge */
+  --vscode-badge-background:                 #c4c4c4;
+  --vscode-badge-foreground:                 #333333;
+
+  /* Status Bar */
+  --vscode-statusBar-background:             #007acc;
+  --vscode-statusBar-foreground:             #ffffff;
+  --vscode-statusBar-border:                 transparent;
+  --vscode-statusBar-debuggingBackground:    #cc6633;
+  --vscode-statusBarItem-hoverBackground:    #ffffff1a;
+  --vscode-statusBarItem-activeBackground:   #ffffff2e;
+
+  /* Panel */
+  --vscode-panel-background:                 #ffffff;
+  --vscode-panel-border:                     #e7e7e7;
+  --vscode-panelTitle-activeForeground:      #424242;
+  --vscode-panelTitle-inactiveForeground:    #42424299;
+  --vscode-panelTitle-activeBorder:          #424242;
+
+  /* Scrollbar */
+  --vscode-scrollbarSlider-background:       #64646466;
+  --vscode-scrollbarSlider-hoverBackground:  #646464b3;
+  --vscode-scrollbarSlider-activeBackground: #00000099;
+
+  /* Widgets */
+  --vscode-editorWidget-background:          #f3f3f3;
+  --vscode-editorWidget-foreground:          #616161;
+  --vscode-editorWidget-border:              #c8c8c8;
+
+  /* Progress */
+  --vscode-progressBar-background:           #0e70c0;
+
+  /* Notifications */
+  --vscode-notifications-background:         #f3f3f3;
+  --vscode-notifications-foreground:         #616161;
+  --vscode-notifications-border:             #d4d4d4;
+
+  /* Menu */
+  --vscode-menu-background:                  #ffffff;
+  --vscode-menu-foreground:                  #616161;
+  --vscode-menu-selectionBackground:         #0060c0;
+  --vscode-menu-selectionForeground:         #ffffff;
+  --vscode-menu-separatorBackground:         #888888;
+
+  /* Text */
+  --vscode-textLink-foreground:              #006ab1;
+  --vscode-textLink-activeForeground:        #006ab1;
+  --vscode-textCodeBlock-background:         #dcdcdc66;
+  --vscode-textBlockQuote-background:        #7f7f7f1a;
+  --vscode-textBlockQuote-border:            #007acc80;
+}
