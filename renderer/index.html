@@ -188,77 +188,150 @@
 
           <div class="page-view active" id="page-dashboard">
             <div class="dashboard-shell">
-              <div class="dashboard-toolbar">
-                <div class="period-chips" role="tablist" aria-label="Time period filters">
-                  <button type="button" class="period-chip" data-period="today">Today</button>
-                  <button type="button" class="period-chip" data-period="week">This week</button>
-                  <button type="button" class="period-chip active" data-period="month">This month</button>
-                  <button type="button" class="period-chip" data-period="year">This year</button>
-                  <button type="button" class="period-chip" data-period="custom">Custom range</button>
+              <div class="dashboard-toolbar" id="dashboard-toolbar">
+                <!-- Top bar: business identity + data actions -->
+                <div class="dashboard-toolbar-top">
+                  <div class="toolbar-title-group">
+                    <select id="business-profile-select" class="toolbar-business-title" aria-label="Active business"></select>
+                    <button type="button" class="dashboard-btn dashboard-btn-default" id="create-business-profile-btn">
+                      <i class="codicon codicon-add" aria-hidden="true"></i><span>New</span>
+                    </button>
+                    <button type="button" class="dashboard-btn dashboard-btn-danger" id="clear-business-data-btn">
+                      <i class="codicon codicon-refresh" aria-hidden="true"></i><span>Start Fresh</span>
+                    </button>
+                  </div>
+                  <div class="toolbar-data-actions">
+                    <span class="dashboard-import-chip" id="import-log-chip">Import log: none</span>
+                    <span class="dashboard-date-chip" id="kpi-updated-date">May 08, 2026</span>
+                    <button type="button" class="dashboard-btn" id="image-report-btn" title="Generate PNG image report of all charts">
+                      <i class="codicon codicon-graph" aria-hidden="true"></i><span>Image Report</span>
+                    </button>
+                    <button type="button" class="dashboard-btn" id="export-json-btn">
+                      <i class="codicon codicon-save" aria-hidden="true"></i><span>Export</span>
+                    </button>
+                    <button type="button" class="dashboard-btn" id="import-json-btn">
+                      <i class="codicon codicon-desktop-download" aria-hidden="true"></i><span>Import</span>
+                    </button>
+                  </div>
                 </div>
-                <div class="dashboard-toolbar-right">
+                <!-- Bottom bar: period filters + custom range + log entry -->
+                <div class="dashboard-toolbar-bottom">
+                  <div class="period-chips" role="tablist" aria-label="Time period filters">
+                    <button type="button" class="period-chip active" data-period="all">All time</button>
+                    <button type="button" class="period-chip" data-period="today">Today</button>
+                    <button type="button" class="period-chip" data-period="week">This week</button>
+                    <button type="button" class="period-chip" data-period="month">This month</button>
+                    <button type="button" class="period-chip" data-period="year">This year</button>
+                    <button type="button" class="period-chip" data-period="custom">Custom range</button>
+                  </div>
                   <div class="custom-range-controls" aria-label="Custom date range filters">
                     <label class="custom-range-label" for="custom-range-from">From</label>
                     <input type="date" id="custom-range-from" class="custom-range-input" />
                     <label class="custom-range-label" for="custom-range-to">To</label>
                     <input type="date" id="custom-range-to" class="custom-range-input" />
-                    <button type="button" class="dashboard-btn range-preset-btn" data-range-preset="last-7">Last 7d</button>
-                    <button type="button" class="dashboard-btn range-preset-btn" data-range-preset="last-30">Last 30d</button>
-                    <button type="button" class="dashboard-btn range-preset-btn" data-range-preset="previous-month">Prev month</button>
-                    <button type="button" class="dashboard-btn range-preset-btn" data-range-preset="previous-week">Prev week</button>
-                    <button type="button" class="dashboard-btn range-preset-btn" data-range-preset="qtd">QTD</button>
+                    <label class="custom-range-label" for="custom-range-preset">Preset</label>
+                    <select id="custom-range-preset" class="dashboard-select custom-range-preset-select">
+                      <option value="">Select preset</option>
+                      <option value="last-7">Last 7 days</option>
+                      <option value="last-30">Last 30 days</option>
+                      <option value="previous-week">Previous week</option>
+                      <option value="previous-month">Previous month</option>
+                      <option value="qtd">Quarter to date</option>
+                    </select>
                     <button type="button" class="dashboard-btn" id="apply-custom-range-btn">Apply</button>
                     <button type="button" class="dashboard-btn" id="clear-custom-range-btn">Clear</button>
                   </div>
-                  <span class="dashboard-import-chip" id="import-log-chip">Import log: none</span>
-                  <span class="dashboard-date-chip" id="kpi-updated-date">May 06, 2026</span>
-                  <button type="button" class="dashboard-btn" id="export-json-btn">Export JSON</button>
-                  <button type="button" class="dashboard-btn" id="import-json-btn">Import JSON</button>
-                  <button type="button" class="dashboard-btn dashboard-btn-primary" id="log-entry-btn">Log Entry</button>
+                  <div class="toolbar-log-action">
+                    <button type="button" class="dashboard-btn dashboard-btn-primary" id="log-entry-btn">Log Entry</button>
+                  </div>
                 </div>
               </div>
 
               <div class="dashboard-header-row">
                 <div>
                   <h2 class="dashboard-title">Financial Overview</h2>
-                  <p class="dashboard-subtitle">Period: <span id="summary-period-label">This month</span> | Last updated: <span id="summary-date">-</span></p>
+                  <p class="dashboard-subtitle">Period: <span id="summary-period-label">All time</span> | Last updated: <span id="summary-date">-</span></p>
                 </div>
               </div>
 
-              <div class="kpi-grid">
-                <article class="kpi-card">
-                  <div class="kpi-title">Sales</div>
-                  <div class="kpi-value" id="summary-sales">0.00</div>
-                  <div class="kpi-meta">Total revenue this period</div>
-                </article>
-                <article class="kpi-card">
-                  <div class="kpi-title">Expenses</div>
-                  <div class="kpi-value" id="summary-expenses">0.00</div>
-                  <div class="kpi-meta">Operational and supply costs</div>
-                </article>
-                <article class="kpi-card">
-                  <div class="kpi-title">Net Income</div>
-                  <div class="kpi-value" id="summary-net-income">0.00</div>
-                  <div class="kpi-meta">Sales minus expenses</div>
-                </article>
-                <article class="kpi-card">
-                  <div class="kpi-title">Cash on Hand</div>
-                  <div class="kpi-value" id="summary-cash">0.00</div>
-                  <div class="kpi-meta">Available liquid cash</div>
-                </article>
-                <article class="kpi-card">
-                  <div class="kpi-title">Accounts Receivable</div>
-                  <div class="kpi-value" id="kpi-receivable">0.00</div>
-                  <div class="kpi-meta">Money owed to the business</div>
-                </article>
-                <article class="kpi-card">
-                  <div class="kpi-title">Inventory Value</div>
-                  <div class="kpi-value" id="kpi-inventory">0.00</div>
-                  <div class="kpi-meta">Goods and supplies invested</div>
-                </article>
+              <div class="dashboard-top-container">
+                <div class="dashboard-cards-container">
+                  <div class="kpi-grid">
+                    <article class="kpi-card">
+                      <div class="kpi-title">Sales</div>
+                      <div class="kpi-value" id="summary-sales">0.00</div>
+                      <div class="kpi-meta">Total revenue this period</div>
+                    </article>
+                    <article class="kpi-card">
+                      <div class="kpi-title">Expenses</div>
+                      <div class="kpi-value" id="summary-expenses">0.00</div>
+                      <div class="kpi-meta">Operational and supply costs</div>
+                    </article>
+                    <article class="kpi-card">
+                      <div class="kpi-title">Net Income</div>
+                      <div class="kpi-value" id="summary-net-income">0.00</div>
+                      <div class="kpi-meta">Sales minus expenses</div>
+                    </article>
+                    <article class="kpi-card">
+                      <div class="kpi-title">Cash on Hand</div>
+                      <div class="kpi-value" id="summary-cash">0.00</div>
+                      <div class="kpi-meta">Latest balance in selected period</div>
+                    </article>
+                    <article class="kpi-card">
+                      <div class="kpi-title">Accounts Receivable</div>
+                      <div class="kpi-value" id="kpi-receivable">0.00</div>
+                      <div class="kpi-meta">Latest balance in selected period</div>
+                    </article>
+                    <article class="kpi-card">
+                      <div class="kpi-title">Inventory Value</div>
+                      <div class="kpi-value" id="kpi-inventory">0.00</div>
+                      <div class="kpi-meta">Latest balance in selected period</div>
+                    </article>
+                  </div>
+                </div>
+
+                <aside class="dashboard-chicken-container" aria-label="Chicken mortality panel">
+                  <section class="dashboard-card mortality-card" aria-labelledby="mortality-card-title">
+                    <div class="mortality-card-head">
+                      <div>
+                        <h3 class="mortality-card-title" id="mortality-card-title">Chicken Mortality</h3>
+                        <p class="mortality-card-subtitle">Track flock losses and mortality trend for the selected period.</p>
+                      </div>
+                      <div class="mortality-card-actions">
+                        <button type="button" class="dashboard-btn dashboard-btn-primary mortality-primary-btn" id="open-mortality-entry-btn">
+                          <i class="codicon codicon-add" aria-hidden="true"></i>
+                          <span>Log Mortality</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="mortality-metrics-grid">
+                      <article class="mortality-metric">
+                        <span class="mortality-metric-label">Latest Flock Size</span>
+                        <strong class="mortality-metric-value" id="mortality-total-chickens">0</strong>
+                      </article>
+                      <article class="mortality-metric">
+                        <span class="mortality-metric-label" id="mortality-died-label">Died (Period)</span>
+                        <strong class="mortality-metric-value" id="mortality-total-died">0</strong>
+                      </article>
+                      <article class="mortality-metric">
+                        <span class="mortality-metric-label">Mortality Rate</span>
+                        <strong class="mortality-metric-value" id="mortality-rate">0.00%</strong>
+                      </article>
+                    </div>
+                    <div class="mortality-card-footer-actions">
+                      <div class="mortality-scope-switch" role="tablist" aria-label="Mortality summary scope">
+                        <button type="button" class="mortality-scope-chip active" data-mortality-scope="period">Period</button>
+                        <button type="button" class="mortality-scope-chip" data-mortality-scope="today">Today</button>
+                        <button type="button" class="mortality-scope-chip" data-mortality-scope="all">All time</button>
+                      </div>
+                      <button type="button" class="dashboard-btn mortality-secondary-btn" id="open-mortality-history-btn">View More</button>
+                    </div>
+                  </section>
+                </aside>
               </div>
 
-              <section class="dashboard-card dashboard-reports-card">
+              <div class="dashboard-bottom-container">
+                <section class="dashboard-card dashboard-reports-card">
                 <div class="dashboard-report-tabs" role="tablist" aria-label="Dashboard reports">
                   <button type="button" class="report-tab active" data-report-tab="overview">Overview</button>
                   <button type="button" class="report-tab" data-report-tab="sales-expenses">Sales and Expenses</button>
@@ -287,7 +360,7 @@
                         <span class="legend-item"><i class="swatch swatch-receivable"></i>Receivables: <strong id="asset-receivable-label">0.00</strong></span>
                         <span class="legend-item"><i class="swatch swatch-inventory"></i>Inventory: <strong id="asset-inventory-label">0.00</strong></span>
                       </div>
-                      <p class="asset-total">Total Assets: <strong id="summary-assets">0.00</strong></p>
+                      <p class="asset-total">Latest Total Assets: <strong id="summary-assets">0.00</strong></p>
                     </div>
                   </div>
                 </div>
@@ -323,13 +396,23 @@
                     </div>
                   </div>
                   <div class="cashflow-stats">
-                    <p class="report-line"><strong>Inflow:</strong> <span id="cash-inflow">0.00</span></p>
-                    <p class="report-line"><strong>Outflow:</strong> <span id="cash-outflow">0.00</span></p>
-                    <p class="report-line"><strong>Net:</strong> <span id="cash-net">0.00</span></p>
+                    <p class="report-line"><strong>Revenue:</strong> <span id="cash-inflow">0.00</span></p>
+                    <p class="report-line"><strong>Expenses:</strong> <span id="cash-outflow">0.00</span></p>
+                    <p class="report-line"><strong>Cash Change:</strong> <span id="cash-net">0.00</span></p>
                   </div>
                 </div>
 
                 <div class="report-panel" id="report-history">
+                  <div class="history-toolbar">
+                    <label class="history-search" for="history-search-input">
+                      <span>Search</span>
+                      <div class="history-search-input-wrap">
+                        <input id="history-search-input" type="search" placeholder="Search or tags (date:2026-05 cash:1320)" />
+                        <button type="button" class="dashboard-btn dashboard-btn-default history-search-clear" id="history-search-clear-btn" aria-label="Clear history search" title="Clear history search"><i class="codicon codicon-close" aria-hidden="true"></i></button>
+                      </div>
+                    </label>
+                    <div class="history-query-chip" id="history-query-chip">query: page=1&limit=25</div>
+                  </div>
                   <div class="history-table-wrap">
                     <table class="history-table">
                       <thead>
@@ -337,6 +420,8 @@
                           <th>Date</th>
                           <th>Sales</th>
                           <th>Expenses</th>
+                          <th>Cash on Hand</th>
+                          <th>Accounts Receivable</th>
                           <th>Net Income</th>
                           <th>Total Assets</th>
                           <th>Actions</th>
@@ -344,62 +429,209 @@
                       </thead>
                       <tbody id="history-table-body">
                         <tr>
-                          <td colspan="6" class="history-empty">No snapshots yet.</td>
+                          <td colspan="8" class="history-empty">No snapshots yet.</td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
+                  <div class="table-pagination" aria-label="Entry history pagination">
+                    <div class="table-pagination-summary" id="history-pagination-summary">Showing 0 to 0 of 0 records</div>
+                    <div class="table-pagination-controls">
+                      <label class="table-pagination-size" for="history-page-size">
+                        <span>Rows</span>
+                        <select id="history-page-size">
+                          <option value="10">10</option>
+                          <option value="25" selected>25</option>
+                          <option value="50">50</option>
+                          <option value="100">100</option>
+                        </select>
+                      </label>
+                      <button type="button" class="dashboard-btn dashboard-btn-default" id="history-prev-page-btn"><i class="codicon codicon-chevron-left" aria-hidden="true"></i><span>Prev</span></button>
+                      <div class="table-pagination-page" id="history-pagination-page">Page 1 of 1</div>
+                      <button type="button" class="dashboard-btn dashboard-btn-default" id="history-next-page-btn"><span>Next</span><i class="codicon codicon-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                  </div>
                 </div>
-              </section>
+                </section>
+              </div>
 
-              <section class="dashboard-card dashboard-entry-card" id="dashboard-entry-card">
-                <div class="dashboard-card-title">Log Financial Snapshot</div>
-                <form id="dashboard-entry-form" class="dashboard-form" novalidate>
-                  <input type="hidden" id="snapshot-id" />
+              <div class="dashboard-entry-overlay" id="dashboard-entry-overlay" aria-hidden="true">
+                <button type="button" class="dashboard-entry-backdrop" id="dashboard-entry-backdrop" aria-label="Close snapshot form"></button>
+                <aside class="dashboard-entry-drawer" id="dashboard-entry-drawer" role="dialog" aria-modal="true" aria-labelledby="dashboard-entry-title">
+                  <section class="dashboard-card dashboard-entry-card" id="dashboard-entry-card">
+                    <div class="dashboard-entry-head">
+                      <div class="dashboard-card-title" id="dashboard-entry-title">Log Financial Snapshot</div>
+                      <button type="button" class="dashboard-btn dashboard-btn-default dashboard-entry-close" id="close-entry-drawer-btn" aria-label="Close snapshot form"><i class="codicon codicon-close" aria-hidden="true"></i><span>Close</span></button>
+                    </div>
+                    <form id="dashboard-entry-form" class="dashboard-form" novalidate>
+                      <input type="hidden" id="snapshot-id" />
 
-                  <div class="dashboard-grid dashboard-grid-3">
-                    <label class="dashboard-field">
-                      <span>Entry Date</span>
-                      <input id="entry-date" type="date" required />
-                    </label>
-                    <label class="dashboard-field">
-                      <span>Sales</span>
-                      <input id="sales" type="number" step="0.01" min="0" placeholder="0.00" />
-                    </label>
-                    <label class="dashboard-field">
-                      <span>Expenses</span>
-                      <input id="expenses" type="number" step="0.01" min="0" placeholder="0.00" />
-                    </label>
+                      <div class="dashboard-grid dashboard-grid-3">
+                        <label class="dashboard-field">
+                          <span>Entry Date</span>
+                          <input id="entry-date" type="date" required />
+                        </label>
+                        <label class="dashboard-field">
+                          <span>Sales</span>
+                          <input id="sales" type="number" step="0.01" min="0" placeholder="0.00" />
+                        </label>
+                        <label class="dashboard-field">
+                          <span>Expenses</span>
+                          <input id="expenses" type="number" step="0.01" min="0" placeholder="0.00" />
+                        </label>
+                      </div>
+
+                      <div class="dashboard-grid dashboard-grid-3">
+                        <label class="dashboard-field">
+                          <span>Cash on Hand</span>
+                          <input id="cash-on-hand" type="number" step="0.01" min="0" placeholder="0.00" />
+                        </label>
+                        <label class="dashboard-field">
+                          <span>Accounts Receivable</span>
+                          <input id="accounts-receivable" type="number" step="0.01" min="0" placeholder="0.00" />
+                        </label>
+                        <label class="dashboard-field">
+                          <span>Inventory Value</span>
+                          <input id="inventory-value" type="number" step="0.01" min="0" placeholder="0.00" />
+                        </label>
+                      </div>
+
+                      <div class="dashboard-grid dashboard-grid-3">
+                        <label class="dashboard-field">
+                          <span>Total Chickens</span>
+                          <input id="total-chickens" type="number" step="1" min="0" placeholder="0" />
+                        </label>
+                        <label class="dashboard-field">
+                          <span>Chickens Died</span>
+                          <input id="chickens-died" type="number" step="1" min="0" placeholder="0" />
+                        </label>
+                      </div>
+
+                      <label class="dashboard-field">
+                        <span>Notes</span>
+                        <textarea id="notes" rows="3" placeholder="Optional notes for this snapshot"></textarea>
+                      </label>
+
+                      <div class="dashboard-actions">
+                        <button type="submit" class="dashboard-btn dashboard-btn-primary" id="save-snapshot-btn"><i class="codicon codicon-save" aria-hidden="true"></i><span>Save Snapshot</span></button>
+                        <button type="button" class="dashboard-btn dashboard-btn-default" id="clear-form-btn"><i class="codicon codicon-clear-all" aria-hidden="true"></i><span>Clear</span></button>
+                      </div>
+
+                      <p id="dashboard-form-message" class="dashboard-form-message" aria-live="polite"></p>
+                    </form>
+                  </section>
+                </aside>
+              </div>
+
+              <div class="mortality-entry-overlay" id="mortality-entry-overlay" aria-hidden="true">
+                <button type="button" class="mortality-entry-backdrop" id="mortality-entry-backdrop" aria-label="Close mortality form"></button>
+                <aside class="mortality-entry-drawer" id="mortality-entry-drawer" role="dialog" aria-modal="true" aria-labelledby="mortality-entry-title">
+                  <section class="dashboard-card dashboard-entry-card mortality-entry-card">
+                    <div class="dashboard-entry-head">
+                      <div class="dashboard-card-title" id="mortality-entry-title">Log Chicken Mortality</div>
+                      <button type="button" class="dashboard-btn dashboard-btn-default dashboard-entry-close" id="close-mortality-entry-btn" aria-label="Close mortality form"><i class="codicon codicon-close" aria-hidden="true"></i><span>Close</span></button>
+                    </div>
+                    <form id="mortality-entry-form" class="mortality-form" novalidate>
+                      <input type="hidden" id="mortality-edit-snapshot-id" />
+                      <div class="mortality-form-grid">
+                        <label class="dashboard-field">
+                          <span>Entry Date</span>
+                          <input id="mortality-entry-date" type="date" required />
+                        </label>
+                        <label class="dashboard-field">
+                          <span>Total Chickens</span>
+                          <input id="mortality-total-chickens-input" type="number" step="1" min="0" placeholder="0" required />
+                        </label>
+                        <label class="dashboard-field">
+                          <span>Chickens Died</span>
+                          <input id="mortality-chickens-died-input" type="number" step="1" min="0" placeholder="0" required />
+                        </label>
+                      </div>
+                      <div class="mortality-form-actions">
+                        <button type="submit" class="dashboard-btn dashboard-btn-primary" id="save-mortality-entry-btn"><i class="codicon codicon-save" aria-hidden="true"></i><span>Save Mortality</span></button>
+                      </div>
+                      <p id="mortality-form-message" class="mortality-form-message" aria-live="polite"></p>
+                    </form>
+                  </section>
+                </aside>
+              </div>
+
+              <div class="mortality-history-overlay" id="mortality-history-overlay" aria-hidden="true">
+                <button type="button" class="mortality-history-backdrop" id="mortality-history-backdrop" aria-label="Close mortality history"></button>
+                <aside class="mortality-history-modal" role="dialog" aria-modal="true" aria-labelledby="mortality-history-title">
+                  <div class="mortality-history-head">
+                    <h3 id="mortality-history-title">Mortality Log History</h3>
+                    <button type="button" class="dashboard-btn dashboard-btn-default" id="close-mortality-history-btn"><i class="codicon codicon-close" aria-hidden="true"></i><span>Close</span></button>
                   </div>
-
-                  <div class="dashboard-grid dashboard-grid-3">
-                    <label class="dashboard-field">
-                      <span>Cash on Hand</span>
-                      <input id="cash-on-hand" type="number" step="0.01" min="0" placeholder="0.00" />
+                  <div class="mortality-history-toolbar">
+                    <label class="mortality-history-search" for="mortality-history-search-input">
+                      <span>Search</span>
+                      <input id="mortality-history-search-input" type="search" placeholder="Filter by date or counts" />
                     </label>
-                    <label class="dashboard-field">
-                      <span>Accounts Receivable</span>
-                      <input id="accounts-receivable" type="number" step="0.01" min="0" placeholder="0.00" />
-                    </label>
-                    <label class="dashboard-field">
-                      <span>Inventory Value</span>
-                      <input id="inventory-value" type="number" step="0.01" min="0" placeholder="0.00" />
-                    </label>
+                    <button type="button" class="dashboard-btn dashboard-btn-default mortality-sort-btn" id="toggle-mortality-sort-btn"><i class="codicon codicon-sort-precedence" aria-hidden="true"></i><span>Newest First</span></button>
                   </div>
-
-                  <label class="dashboard-field">
-                    <span>Notes</span>
-                    <textarea id="notes" rows="3" placeholder="Optional notes for this snapshot"></textarea>
-                  </label>
-
-                  <div class="dashboard-actions">
-                    <button type="submit" class="dashboard-btn dashboard-btn-primary" id="save-snapshot-btn">Save Snapshot</button>
-                    <button type="button" class="dashboard-btn" id="clear-form-btn">Clear</button>
+                  <div class="mortality-history-summary" aria-live="polite">
+                    <article class="mortality-history-summary-item">
+                      <span class="mortality-history-summary-label">Records</span>
+                      <strong id="mortality-history-summary-records">0</strong>
+                    </article>
+                    <article class="mortality-history-summary-item">
+                      <span class="mortality-history-summary-label">Total Died</span>
+                      <strong id="mortality-history-summary-died">0</strong>
+                    </article>
+                    <article class="mortality-history-summary-item">
+                      <span class="mortality-history-summary-label">Average Rate</span>
+                      <strong id="mortality-history-summary-rate">0.00%</strong>
+                    </article>
                   </div>
-
-                  <p id="dashboard-form-message" class="dashboard-form-message" aria-live="polite"></p>
-                </form>
-              </section>
+                  <div class="mortality-history-filters" aria-label="Mortality history date filters">
+                    <label class="mortality-history-date-filter" for="mortality-history-filter-from">
+                      <span>From</span>
+                      <input id="mortality-history-filter-from" type="date" />
+                    </label>
+                    <label class="mortality-history-date-filter" for="mortality-history-filter-to">
+                      <span>To</span>
+                      <input id="mortality-history-filter-to" type="date" />
+                    </label>
+                    <button type="button" class="dashboard-btn dashboard-btn-default" id="clear-mortality-history-filter-btn"><i class="codicon codicon-clear-all" aria-hidden="true"></i><span>Clear Date Filter</span></button>
+                  </div>
+                  <div class="history-table-wrap mortality-history-table-wrap">
+                    <table class="history-table mortality-history-table">
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Total Chickens</th>
+                          <th>Died</th>
+                          <th>Mortality Rate</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody id="mortality-history-body">
+                        <tr>
+                          <td colspan="5" class="history-empty">No mortality entries yet.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="table-pagination" aria-label="Mortality history pagination">
+                    <div class="table-pagination-summary" id="mortality-pagination-summary">Showing 0 to 0 of 0 records</div>
+                    <div class="table-pagination-controls">
+                      <label class="table-pagination-size" for="mortality-page-size">
+                        <span>Rows</span>
+                        <select id="mortality-page-size">
+                          <option value="10">10</option>
+                          <option value="25" selected>25</option>
+                          <option value="50">50</option>
+                          <option value="100">100</option>
+                        </select>
+                      </label>
+                      <button type="button" class="dashboard-btn dashboard-btn-default" id="mortality-prev-page-btn"><i class="codicon codicon-chevron-left" aria-hidden="true"></i><span>Prev</span></button>
+                      <div class="table-pagination-page" id="mortality-pagination-page">Page 1 of 1</div>
+                      <button type="button" class="dashboard-btn dashboard-btn-default" id="mortality-next-page-btn"><span>Next</span><i class="codicon codicon-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                  </div>
+                </aside>
+              </div>
             </div>
           </div>
 

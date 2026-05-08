@@ -1,6 +1,6 @@
 {
   "name": "farmds",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Farm Data System Desktop App",
   "main": "main.js",
   "scripts": {

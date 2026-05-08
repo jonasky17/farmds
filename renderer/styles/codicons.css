@@ -56,3 +56,16 @@
 .codicon-chrome-maximize::before      { content: "\eab9"; }
 .codicon-chrome-close::before         { content: "\eab8"; }
 .codicon-source-control::before       { content: "\ea68"; }
+
+/* Additional mappings used in dashboard actions and drawers */
+.codicon-add::before                  { content: "\ea60"; }
+.codicon-edit::before                 { content: "\ea73"; }
+.codicon-trash::before                { content: "\ea81"; }
+.codicon-check::before                { content: "\eab2"; }
+.codicon-chevron-left::before         { content: "\eab5"; }
+.codicon-clear-all::before            { content: "\eabf"; }
+.codicon-save::before                 { content: "\eb4b"; }
+.codicon-sort-precedence::before      { content: "\eb55"; }
+.codicon-symbol-field::before         { content: "\eb5f"; }
+.codicon-refresh::before              { content: "\eb37"; }
+.codicon-desktop-download::before     { content: "\ea78"; }

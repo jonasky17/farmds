@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -54,12 +54,19 @@ function normalizeSnapshot(profileId, payload) {
     cash_on_hand: sanitizeNumber(payload.cash_on_hand),
     accounts_receivable: sanitizeNumber(payload.accounts_receivable),
     inventory_value: sanitizeNumber(payload.inventory_value),
+    total_chickens: sanitizeNumber(payload.total_chickens),
+    chickens_died: sanitizeNumber(payload.chickens_died),
     notes: payload.notes ? String(payload.notes) : null,
   };
 }
 
 function sortSnapshots(items) {
   return [...items].sort((a, b) => new Date(b.entry_date) - new Date(a.entry_date));
+}
+
+function sameEntryDay(left, right) {
+  if (!left || !right) return false;
+  return new Date(left).toISOString().slice(0, 10) === new Date(right).toISOString().slice(0, 10);
 }
 
 async function getSnapshotsByProfile(profileId) {
@@ -70,9 +77,15 @@ async function getSnapshotsByProfile(profileId) {
 }
 
 function createWindow() {
+  const primaryDisplay = screen.getPrimaryDisplay();
+  const { width: screenWidth, height: screenHeight } = primaryDisplay.workAreaSize;
+
+  // Maximize window if screen is 1080p or larger
+  const shouldMaximize = screenWidth >= 1920 || screenHeight >= 1080;
+
   const win = new BrowserWindow({
-    width: 1280,
-    height: 800,
+    width: shouldMaximize ? screenWidth : 1280,
+    height: shouldMaximize ? screenHeight : 800,
     minWidth: 800,
     minHeight: 600,
     frame: false,
@@ -83,6 +96,10 @@ function createWindow() {
       nodeIntegration: false,
     },
   });
+
+  if (shouldMaximize) {
+    win.maximize();
+  }
 
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 }
@@ -137,6 +154,50 @@ app.whenReady().then(() => {
     return snapshot;
   });
 
+  ipcMain.handle('dashboard:saveMortalityEntry', async (_, profileId, payload) => {
+    if (!profileId) throw new Error('profileId is required.');
+    if (!payload || typeof payload !== 'object') throw new Error('mortality payload is required.');
+
+    const storage = await readStorage();
+    const key = toStorageKey(profileId);
+    const current = Array.isArray(storage[key]) ? storage[key] : [];
+
+    const existing = current.find((item) => sameEntryDay(item.entry_date, payload.entry_date));
+    const mergedPayload = existing
+      ? {
+          ...existing,
+          ...payload,
+          id: Number(existing.id),
+          profile_id: String(profileId),
+        }
+      : {
+          profile_id: String(profileId),
+          entry_date: payload.entry_date,
+          sales: null,
+          expenses: null,
+          cash_on_hand: null,
+          accounts_receivable: null,
+          inventory_value: null,
+          total_chickens: payload.total_chickens,
+          chickens_died: payload.chickens_died,
+          notes: payload.notes ?? null,
+        };
+
+    const snapshot = normalizeSnapshot(profileId, mergedPayload);
+
+    if (existing) {
+      const index = current.findIndex((item) => Number(item.id) === Number(existing.id));
+      current[index] = snapshot;
+    } else {
+      current.push(snapshot);
+    }
+
+    storage[key] = sortSnapshots(current);
+    await writeStorage(storage);
+
+    return snapshot;
+  });
+
   ipcMain.handle('dashboard:deleteSnapshot', async (_, profileId, snapshotId) => {
     if (!profileId) throw new Error('profileId is required.');
     if (!snapshotId) throw new Error('snapshot id is required.');
@@ -153,6 +214,18 @@ app.whenReady().then(() => {
     storage[key] = sortSnapshots(filtered);
     await writeStorage(storage);
     return { deleted: true, id: Number(snapshotId) };
+  });
+
+  ipcMain.handle('dashboard:clearSnapshots', async (_, profileId) => {
+    if (!profileId) throw new Error('profileId is required.');
+
+    const storage = await readStorage();
+    const key = toStorageKey(profileId);
+    const current = Array.isArray(storage[key]) ? storage[key] : [];
+    storage[key] = [];
+    await writeStorage(storage);
+
+    return { cleared: true, profileId: String(profileId), removed: current.length };
   });
 
   ipcMain.handle('dashboard:importSnapshots', async (_, profileId) => {
@@ -223,6 +296,26 @@ app.whenReady().then(() => {
 
     await fs.promises.writeFile(filePath, JSON.stringify(exportPayload, null, 2), 'utf8');
     return { exported: exportPayload.length, canceled: false };
+  });
+
+  ipcMain.handle('dashboard:captureRegion', async (event, rect) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) throw new Error('Window not found');
+    const image = await win.webContents.capturePage(rect);
+    return image.toPNG().toString('base64');
+  });
+
+  ipcMain.handle('dashboard:saveImageReport', async (_, base64Png) => {
+    const now = new Date().toISOString().slice(0, 10);
+    const { canceled, filePath } = await dialog.showSaveDialog(getDialogWindow(), {
+      title: 'Save Dashboard Image Report',
+      defaultPath: `dashboard-report-${now}.png`,
+      filters: [{ name: 'PNG Image', extensions: ['png'] }],
+    });
+    if (canceled || !filePath) return { canceled: true };
+    const buffer = Buffer.from(base64Png, 'base64');
+    await fs.promises.writeFile(filePath, buffer);
+    return { canceled: false, filePath };
   });
 
   app.on('activate', () => {
