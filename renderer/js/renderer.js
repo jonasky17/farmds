@@ -568,72 +568,98 @@ async function generateImageReport() {
     requestAnimationFrame(() => requestAnimationFrame(resolve));
   });
 
-  // Helper: load a base64 PNG onto an Image object (decode without triggering CSP)
-  const loadImage = async (base64) => {
-    return new Promise((resolve, reject) => {
-      try {
-        if (!base64 || typeof base64 !== 'string' || base64.length === 0) {
-          throw new Error('Invalid base64 string');
-        }
+  const waitForLayoutSettle = (delayMs = 70) => new Promise((resolve) => {
+    window.setTimeout(resolve, delayMs);
+  });
 
-        const binaryString = atob(base64);
-        const bytes = new Uint8Array(binaryString.length);
-        for (let i = 0; i < binaryString.length; i++) {
-          bytes[i] = binaryString.charCodeAt(i);
-        }
-        const blob = new Blob([bytes], { type: 'image/png' });
-        const url = URL.createObjectURL(blob);
+  // Decode capture into a draw-ready source with explicit dimensions and cleanup.
+  const decodeCapture = async (base64) => {
+    if (!base64 || typeof base64 !== 'string' || base64.length === 0) {
+      throw new Error('Invalid base64 image payload.');
+    }
 
+    const binaryString = atob(base64);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i += 1) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+
+    const blob = new Blob([bytes], { type: 'image/png' });
+
+    if (typeof window.createImageBitmap === 'function') {
+      const bitmap = await window.createImageBitmap(blob);
+      return {
+        source: bitmap,
+        sourceW: bitmap.width,
+        sourceH: bitmap.height,
+        cleanup: () => {
+          if (typeof bitmap.close === 'function') {
+            bitmap.close();
+          }
+        },
+      };
+    }
+
+    const objectUrl = URL.createObjectURL(blob);
+    try {
+      const image = await new Promise((resolve, reject) => {
         const img = new Image();
-        img.crossOrigin = 'anonymous';
-        
-        img.onload = () => {
-          console.log('Image loaded successfully', img.naturalWidth, img.naturalHeight);
-          resolve(img);
-          // Keep URL alive; will be cleaned up by garbage collector
-        };
-        
-        img.onerror = (err) => {
-          console.error('Image load error:', err);
-          URL.revokeObjectURL(url);
-          reject(new Error(`Image failed to load: ${err}`));
-        };
-        
-        img.src = url;
-      } catch (e) {
-        console.error('Failed to load image:', e);
-        reject(e);
-      }
-    });
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Image failed to load from capture payload.'));
+        img.src = objectUrl;
+      });
+
+      return {
+        source: image,
+        sourceW: image.naturalWidth,
+        sourceH: image.naturalHeight,
+        cleanup: () => {
+          URL.revokeObjectURL(objectUrl);
+        },
+      };
+    } catch (error) {
+      URL.revokeObjectURL(objectUrl);
+      throw error;
+    }
   };
 
   // Helper: activate a report tab and wait for paint
   const activateTab = async (tabId) => {
     activateReportTab(tabId);
     await waitForPaint();
+    await waitForLayoutSettle();
   };
 
   // Scroll an element so it is fully in view, then wait for paint
   const scrollIntoViewAndWait = async (el) => {
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    el.scrollIntoView({ block: 'center', inline: 'nearest' });
     await waitForPaint();
+    await waitForLayoutSettle();
   };
 
   // Capture a DOM element using Electron's capturePage (real pixel screenshot)
   const captureCard = async (el) => {
     const rect = el.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
+
+    const viewportW = window.innerWidth || document.documentElement.clientWidth || 0;
+    const viewportH = window.innerHeight || document.documentElement.clientHeight || 0;
+    const x = Math.max(0, Math.floor(rect.left));
+    const y = Math.max(0, Math.floor(rect.top));
+    const maxW = Math.max(0, viewportW - x);
+    const maxH = Math.max(0, viewportH - y);
+
     const region = {
-      x: Math.round(rect.left),
-      y: Math.round(rect.top),
-      width: Math.round(rect.width),
-      height: Math.round(rect.height),
+      x,
+      y,
+      width: Math.min(Math.ceil(rect.width), maxW),
+      height: Math.min(Math.ceil(rect.height), maxH),
     };
+
     if (region.width <= 0 || region.height <= 0) return null;
     const base64 = await api.captureRegion(region);
-    const img = await loadImage(base64);
+    const decoded = await decodeCapture(base64);
     // capturePage returns device pixels; logical size is what we want for layout
-    return { img, logicalW: region.width, logicalH: region.height, dpr };
+    return { ...decoded, logicalW: region.width, logicalH: region.height };
   };
 
   // ── Capture all 5 chart cards ──────────────────────────────────────────────
@@ -652,6 +678,7 @@ async function generateImageReport() {
   ) || 'overview';
 
   const captures = [];
+  const captureCleanup = [];
   let lastTab = null;
 
   for (const def of chartDefs) {
@@ -669,6 +696,7 @@ async function generateImageReport() {
       const capture = await captureCard(el);
       if (capture) {
         captures.push({ title: def.title, ...capture });
+        captureCleanup.push(capture.cleanup);
       } else {
         console.warn(`Failed to capture ${def.cardId}: zero dimensions`);
       }
@@ -767,12 +795,12 @@ async function generateImageReport() {
 
     y += LABEL_H;
 
-    // Draw the screenshot — img is in device pixels, drawImage handles scaling
+    // Draw the screenshot source (device pixels) scaled to report layout size.
     try {
-      if (!c.img || !c.img.naturalWidth || !c.img.naturalHeight) {
-        console.warn(`Invalid image dimensions for ${c.title}`, c.img?.naturalWidth, c.img?.naturalHeight);
+      if (!c.source || !c.sourceW || !c.sourceH) {
+        console.warn(`Invalid image dimensions for ${c.title}`, c.sourceW, c.sourceH);
       } else {
-        ctx.drawImage(c.img, 0, 0, c.img.naturalWidth, c.img.naturalHeight, H_PAD, y, c.drawW, c.drawH);
+        ctx.drawImage(c.source, 0, 0, c.sourceW, c.sourceH, H_PAD, y, c.drawW, c.drawH);
       }
     } catch (err) {
       console.error(`Failed to draw image for ${c.title}:`, err);
@@ -790,6 +818,14 @@ async function generateImageReport() {
     }
     } catch (err) {
       showToast(err.message || 'Failed to save image report.', 'error', 3400);
+    } finally {
+      captureCleanup.forEach((cleanup) => {
+        try {
+          if (typeof cleanup === 'function') cleanup();
+        } catch {
+          // Ignore cleanup failures; report is already generated.
+        }
+      });
     }
   } catch (err) {
     console.error('generateImageReport error:', err);
