@@ -1,18 +1,45 @@
 {
   "name": "farmds",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "description": "Farm Data System Desktop App",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "pack": "electron-builder --dir"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "electron": "^29.0.0"
+    "electron": "^29.0.0",
+    "electron-builder": "^24.13.3"
   },
   "dependencies": {
     "@vscode/codicons": "^0.0.45"
+  },
+  "build": {
+    "appId": "com.farmds.desktop",
+    "productName": "farmds",
+    "artifactName": "${productName}-Setup-v${version}.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "renderer/**/*",
+      "sample-data/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
   }
 }
