@@ -561,7 +561,109 @@ async function generateImageReport() {
     return;
   }
 
-  showToast('Generating report\u2026', 'success');
+  if (api?.generateImageReportBundleOffscreen) {
+    const previousMarkup = imageReportButton?.innerHTML || '';
+    const overlayId = 'report-export-progress-overlay';
+
+    const showOffscreenProgressOverlay = (message) => {
+      let overlay = document.getElementById(overlayId);
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = overlayId;
+        overlay.className = 'report-export-progress-overlay';
+        overlay.innerHTML = `
+          <div class="report-export-progress-panel" role="status" aria-live="polite" aria-busy="true">
+            <i class="codicon codicon-loading codicon-modifier-spin" aria-hidden="true"></i>
+            <h3>Generating image report</h3>
+            <p class="report-export-progress-message"></p>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+      }
+
+      const messageEl = overlay.querySelector('.report-export-progress-message');
+      if (messageEl) {
+        messageEl.textContent = String(message || 'Please wait...');
+      }
+      overlay.classList.add('visible');
+    };
+
+    const hideOffscreenProgressOverlay = () => {
+      const overlay = document.getElementById(overlayId);
+      if (overlay) {
+        overlay.remove();
+      }
+    };
+
+    try {
+      if (imageReportButton) {
+        imageReportButton.disabled = true;
+        imageReportButton.innerHTML = '<i class="codicon codicon-loading codicon-modifier-spin" aria-hidden="true"></i><span>Generating image report...</span>';
+      }
+      showOffscreenProgressOverlay('Preparing hidden export worker...');
+
+      const hiddenSeriesState = Object.fromEntries(
+        Object.entries(hiddenSeriesByChart).map(([key, hiddenSet]) => [key, Array.from(hiddenSet || [])])
+      );
+
+      const profileId = getActiveProfileId();
+      const profileSlug = String(profileId || 'default')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'default';
+      const now = new Date().toISOString().slice(0, 10);
+
+      const result = await api.generateImageReportBundleOffscreen({
+        profileId,
+        activePeriod,
+        customRange,
+        hiddenSeriesByChart: hiddenSeriesState,
+        theme: html.getAttribute('data-theme') || 'dark',
+        suggestedName: `dashboard-chart-report-${profileSlug}-${now}.zip`,
+      });
+
+      if (!result?.canceled) {
+        showToast(`Saved ${result?.saved ?? 0} chart image(s) as ZIP.`, 'success');
+      }
+      return;
+    } catch (err) {
+      console.warn('Offscreen report export failed, falling back to live capture.', err);
+      showToast('Offscreen export failed; using live capture fallback.', 'info', 2200);
+    } finally {
+      hideOffscreenProgressOverlay();
+      if (imageReportButton) {
+        imageReportButton.disabled = false;
+        imageReportButton.innerHTML = previousMarkup || '<i class="codicon codicon-graph" aria-hidden="true"></i><span>Image Report</span>';
+      }
+    }
+  }
+
+  const totalChartsToCapture = 5;
+  const originalReportButtonMarkup = imageReportButton?.innerHTML || '';
+
+  const updateReportProgress = (current, total, label = '') => {
+    if (!imageReportButton) return;
+    imageReportButton.disabled = true;
+    const text = label || (total ? `Generating ${current}/${total}...` : 'Generating...');
+    imageReportButton.innerHTML = `<i class="codicon codicon-loading codicon-modifier-spin" aria-hidden="true"></i><span>${text}</span>`;
+  };
+
+  const resetReportProgress = () => {
+    if (!imageReportButton) return;
+    imageReportButton.disabled = false;
+    if (originalReportButtonMarkup) {
+      imageReportButton.innerHTML = originalReportButtonMarkup;
+    }
+  };
+
+  const toFileSlug = (value) => {
+    return String(value || 'chart')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'chart';
+  };
 
   // Helper: wait two animation frames so the DOM has fully painted
   const waitForPaint = () => new Promise((resolve) => {
@@ -637,6 +739,16 @@ async function generateImageReport() {
     await waitForLayoutSettle();
   };
 
+  const setExportCaptureFocus = async (el, enabled) => {
+    if (!(el instanceof HTMLElement)) return;
+    el.classList.toggle('report-export-focus', enabled);
+
+    // Re-render charts after layout mode changes so captures use large export dimensions.
+    renderHistoryTable();
+    await waitForPaint();
+    await waitForLayoutSettle(120);
+  };
+
   // Capture a DOM element using Electron's capturePage (real pixel screenshot)
   const captureCard = async (el) => {
     const rect = el.getBoundingClientRect();
@@ -681,7 +793,13 @@ async function generateImageReport() {
   const captureCleanup = [];
   let lastTab = null;
 
-  for (const def of chartDefs) {
+  document.body.classList.add('report-export-active');
+  updateReportProgress(0, totalChartsToCapture, 'Preparing charts...');
+
+  for (let index = 0; index < chartDefs.length; index += 1) {
+    const def = chartDefs[index];
+    updateReportProgress(index + 1, chartDefs.length);
+
     if (def.tabId !== lastTab) {
       await activateTab(def.tabId);
       lastTab = def.tabId;
@@ -691,8 +809,11 @@ async function generateImageReport() {
       console.warn(`Chart element not found: ${def.cardId}`);
       continue;
     }
-    await scrollIntoViewAndWait(el);
+
     try {
+      await scrollIntoViewAndWait(el);
+      await setExportCaptureFocus(el, true);
+      await waitForPaint();
       const capture = await captureCard(el);
       if (capture) {
         captures.push({ title: def.title, ...capture });
@@ -702,6 +823,8 @@ async function generateImageReport() {
       }
     } catch (err) {
       console.error(`Failed to capture ${def.cardId}:`, err);
+    } finally {
+      await setExportCaptureFocus(el, false);
     }
   }
 
@@ -713,112 +836,49 @@ async function generateImageReport() {
     return;
   }
 
-  // ── Build the final composite canvas ──────────────────────────────────────
-  const PAGE_W = 1280;
-  const H_PAD = 40;
-  const HEADER_H = 130;
-  const GAP = 20;
-  const LABEL_H = 28;
+  const bundleEntries = captures.map((capture, index) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = capture.sourceW;
+    canvas.height = capture.sourceH;
 
-  // Scale each capture to fit PAGE_W - 2*H_PAD
-  const availW = PAGE_W - H_PAD * 2;
-  const scaledCaptures = captures.map((c) => {
-    const scale = availW / c.logicalW;
-    return { ...c, drawW: availW, drawH: Math.round(c.logicalH * scale) };
-  });
-
-  const totalH = HEADER_H + scaledCaptures.reduce((s, c) => s + LABEL_H + c.drawH + GAP, 0);
-
-  const canvas = document.createElement('canvas');
-  canvas.width = PAGE_W;
-  canvas.height = totalH;
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bgColor = themeColor('--vscode-editor-background', '#1e1e1e');
-  ctx.fillStyle = bgColor;
-  ctx.fillRect(0, 0, PAGE_W, totalH);
-
-  // ── Header ──
-  const profileId = getActiveProfileId();
-  const currentProfile = businessProfiles.find((p) => p.id === profileId);
-  const bName = currentProfile?.name || profileId;
-  const periodText = periodLabelText();
-  const reportDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  const fgColor = themeColor('--vscode-editor-foreground', '#d4d4d4');
-  const dimColor = themeColor('--vscode-disabledForeground', '#888');
-  const borderColor = themeColor('--vscode-panel-border', '#454545');
-
-  ctx.fillStyle = fgColor;
-  ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`${bName} \u2014 Dashboard Report`, H_PAD, 38);
-
-  ctx.font = '12px system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = dimColor;
-  ctx.fillText(`Period: ${periodText}   \u2022   Generated: ${reportDate}   \u2022   ${filteredSnaps.length} records`, H_PAD, 58);
-
-  ctx.fillStyle = borderColor;
-  ctx.fillRect(H_PAD, 68, availW, 1);
-
-  // KPI row
-  const sorted = filteredSnaps.slice().sort((a, b) => new Date(b.entry_date) - new Date(a.entry_date));
-  const latestSnap = sorted[0];
-  const totalSales = filteredSnaps.reduce((s, e) => s + safeNumber(e.sales), 0);
-  const totalExpenses = filteredSnaps.reduce((s, e) => s + safeNumber(e.expenses), 0);
-  const kpis = [
-    { label: 'SALES',        value: toCurrency(totalSales) },
-    { label: 'EXPENSES',     value: toCurrency(totalExpenses) },
-    { label: 'NET INCOME',   value: toCurrency(totalSales - totalExpenses) },
-    { label: 'CASH ON HAND', value: toCurrency(safeNumber(latestSnap?.cash_on_hand)) },
-  ];
-  const kpiW = availW / kpis.length;
-  kpis.forEach((kpi, i) => {
-    const kx = H_PAD + i * kpiW;
-    ctx.font = '10px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = dimColor;
-    ctx.fillText(kpi.label, kx, 86);
-    ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = fgColor;
-    ctx.fillText(kpi.value, kx, 108);
-  });
-
-  ctx.fillStyle = borderColor;
-  ctx.fillRect(H_PAD, 118, availW, 1);
-
-  // ── Chart pages ──
-  let y = HEADER_H;
-  for (const c of scaledCaptures) {
-    // Section label
-    ctx.font = 'bold 11px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = dimColor;
-    ctx.fillText(c.title.toUpperCase(), H_PAD, y + 18);
-
-    y += LABEL_H;
-
-    // Draw the screenshot source (device pixels) scaled to report layout size.
-    try {
-      if (!c.source || !c.sourceW || !c.sourceH) {
-        console.warn(`Invalid image dimensions for ${c.title}`, c.sourceW, c.sourceH);
-      } else {
-        ctx.drawImage(c.source, 0, 0, c.sourceW, c.sourceH, H_PAD, y, c.drawW, c.drawH);
-      }
-    } catch (err) {
-      console.error(`Failed to draw image for ${c.title}:`, err);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Failed to create image canvas context.');
     }
 
-    y += c.drawH + GAP;
-  }
+    if (!capture.source || !capture.sourceW || !capture.sourceH) {
+      throw new Error(`Invalid image dimensions for ${capture.title}.`);
+    }
 
-  const base64 = canvas.toDataURL('image/png').split(',')[1];
+    ctx.drawImage(capture.source, 0, 0, capture.sourceW, capture.sourceH, 0, 0, capture.sourceW, capture.sourceH);
+
+    const prefix = String(index + 1).padStart(2, '0');
+    const fileName = `${prefix}-${toFileSlug(capture.title)}.png`;
+    const base64 = canvas.toDataURL('image/png').split(',')[1];
+
+    return {
+      name: fileName,
+      base64,
+    };
+  });
+
+  const now = new Date().toISOString().slice(0, 10);
+  const profileSlug = toFileSlug(getActiveProfileId());
 
     try {
-    const result = await api.saveImageReport(base64);
+    updateReportProgress(chartDefs.length, chartDefs.length, 'Saving ZIP...');
+    const result = await api.saveImageReportBundle(bundleEntries, `dashboard-chart-report-${profileSlug}-${now}.zip`);
     if (!result?.canceled) {
-      showToast('Image report saved successfully.', 'success');
+      showToast(`Saved ${result?.saved || bundleEntries.length} chart image(s) as ZIP.`, 'success');
     }
     } catch (err) {
-      showToast(err.message || 'Failed to save image report.', 'error', 3400);
+      showToast(err.message || 'Failed to save chart image bundle.', 'error', 3400);
     } finally {
+      document.body.classList.remove('report-export-active');
+      document.querySelectorAll('.chart-card.report-export-focus').forEach((card) => {
+        card.classList.remove('report-export-focus');
+      });
+
       captureCleanup.forEach((cleanup) => {
         try {
           if (typeof cleanup === 'function') cleanup();
@@ -826,12 +886,279 @@ async function generateImageReport() {
           // Ignore cleanup failures; report is already generated.
         }
       });
+
+      resetReportProgress();
     }
   } catch (err) {
+    document.body.classList.remove('report-export-active');
+    document.querySelectorAll('.chart-card.report-export-focus').forEach((card) => {
+      card.classList.remove('report-export-focus');
+    });
+    if (imageReportButton) {
+      imageReportButton.disabled = false;
+      if (imageReportButton.innerHTML.includes('codicon-loading') && imageReportButton.innerHTML !== '') {
+        imageReportButton.innerHTML = '<i class="codicon codicon-graph" aria-hidden="true"></i><span>Image Report</span>';
+      }
+    }
     console.error('generateImageReport error:', err);
     showToast(err?.message || 'Failed to generate report.', 'error', 3400);
   }
 }
+
+async function captureReportBundleForCurrentWindow(options = {}) {
+  const api = getDashboardStorageApi();
+  if (!api?.captureRegion) {
+    throw new Error('Image report requires Electron desktop mode.');
+  }
+
+  if (options?.theme) {
+    applyTheme(options.theme === 'light' ? 'light' : 'dark');
+  }
+
+  const requestedProfileId = sanitizeProfileId(options?.profileId || getActiveProfileId());
+  if (requestedProfileId !== getActiveProfileId() && businessProfiles.some((item) => item.id === requestedProfileId)) {
+    setActiveProfile(requestedProfileId);
+  }
+
+  if (options?.customRange && typeof options.customRange === 'object') {
+    customRange = {
+      from: options.customRange.from || null,
+      to: options.customRange.to || null,
+    };
+  }
+
+  if (typeof options?.activePeriod === 'string' && options.activePeriod) {
+    activePeriod = options.activePeriod;
+  }
+
+  if (customRangeFromInput && customRange.from) customRangeFromInput.value = customRange.from || '';
+  if (customRangeToInput && customRange.to) customRangeToInput.value = customRange.to || '';
+  setActivePeriodChip(activePeriod);
+
+  if (options?.hiddenSeriesByChart && typeof options.hiddenSeriesByChart === 'object') {
+    Object.entries(hiddenSeriesByChart).forEach(([chartKey, setRef]) => {
+      const incoming = Array.isArray(options.hiddenSeriesByChart[chartKey])
+        ? options.hiddenSeriesByChart[chartKey]
+        : [];
+      setRef.clear();
+      incoming.forEach((label) => {
+        if (label) setRef.add(String(label));
+      });
+    });
+    syncLegendToggleStates();
+  }
+
+  historyPage = 1;
+  mortalityHistoryPage = 1;
+  await refreshDashboard(getActiveProfileId(), true);
+
+  const filteredSnaps = getFilteredSnapshots();
+  if (filteredSnaps.length === 0) {
+    throw new Error('No data in the current period to generate a report.');
+  }
+
+  const waitForPaint = () => new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  });
+
+  const waitForLayoutSettle = (delayMs = 70) => new Promise((resolve) => {
+    window.setTimeout(resolve, delayMs);
+  });
+
+  const decodeCapture = async (base64) => {
+    if (!base64 || typeof base64 !== 'string' || base64.length === 0) {
+      throw new Error('Invalid base64 image payload.');
+    }
+
+    const binaryString = atob(base64);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i += 1) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+
+    const blob = new Blob([bytes], { type: 'image/png' });
+
+    if (typeof window.createImageBitmap === 'function') {
+      const bitmap = await window.createImageBitmap(blob);
+      return {
+        source: bitmap,
+        sourceW: bitmap.width,
+        sourceH: bitmap.height,
+        cleanup: () => {
+          if (typeof bitmap.close === 'function') {
+            bitmap.close();
+          }
+        },
+      };
+    }
+
+    const objectUrl = URL.createObjectURL(blob);
+    try {
+      const image = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Image failed to load from capture payload.'));
+        img.src = objectUrl;
+      });
+
+      return {
+        source: image,
+        sourceW: image.naturalWidth,
+        sourceH: image.naturalHeight,
+        cleanup: () => {
+          URL.revokeObjectURL(objectUrl);
+        },
+      };
+    } catch (error) {
+      URL.revokeObjectURL(objectUrl);
+      throw error;
+    }
+  };
+
+  const activateTab = async (tabId) => {
+    activateReportTab(tabId);
+    await waitForPaint();
+    await waitForLayoutSettle();
+  };
+
+  const scrollIntoViewAndWait = async (el) => {
+    el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    await waitForPaint();
+    await waitForLayoutSettle();
+  };
+
+  const setExportCaptureFocus = async (el, enabled) => {
+    if (!(el instanceof HTMLElement)) return;
+    el.classList.toggle('report-export-focus', enabled);
+    renderHistoryTable();
+    await waitForPaint();
+    await waitForLayoutSettle(120);
+  };
+
+  const captureCard = async (el) => {
+    const rect = el.getBoundingClientRect();
+
+    const viewportW = window.innerWidth || document.documentElement.clientWidth || 0;
+    const viewportH = window.innerHeight || document.documentElement.clientHeight || 0;
+    const x = Math.max(0, Math.floor(rect.left));
+    const y = Math.max(0, Math.floor(rect.top));
+    const maxW = Math.max(0, viewportW - x);
+    const maxH = Math.max(0, viewportH - y);
+
+    const region = {
+      x,
+      y,
+      width: Math.min(Math.ceil(rect.width), maxW),
+      height: Math.min(Math.ceil(rect.height), maxH),
+    };
+
+    if (region.width <= 0 || region.height <= 0) return null;
+    const base64 = await api.captureRegion(region);
+    const decoded = await decodeCapture(base64);
+    return { ...decoded, logicalW: region.width, logicalH: region.height };
+  };
+
+  const chartDefs = [
+    { tabId: 'overview',        cardId: 'card-overview-sales-expenses', title: 'Sales vs Expenses' },
+    { tabId: 'overview',        cardId: 'card-overview-assets',          title: 'Asset Allocation (Latest)' },
+    { tabId: 'sales-expenses',  cardId: 'card-report-sales-expenses',    title: 'Sales and Expenses Trend' },
+    { tabId: 'cash-flow',       cardId: 'card-report-cash-trend',        title: 'Cash on Hand Trend' },
+    { tabId: 'cash-flow',       cardId: 'card-report-asset-breakdown',   title: 'Asset Breakdown Over Time' },
+  ];
+
+  const originalActiveTab = Object.keys(reportPanels).find(
+    (k) => reportPanels[k]?.classList.contains('active')
+  ) || 'overview';
+
+  const captures = [];
+  const captureCleanup = [];
+  let lastTab = null;
+
+  document.body.classList.add('report-export-active');
+
+  try {
+    for (let index = 0; index < chartDefs.length; index += 1) {
+      const def = chartDefs[index];
+      if (def.tabId !== lastTab) {
+        await activateTab(def.tabId);
+        lastTab = def.tabId;
+      }
+
+      const el = document.getElementById(def.cardId);
+      if (!el) continue;
+
+      try {
+        await scrollIntoViewAndWait(el);
+        await setExportCaptureFocus(el, true);
+        await waitForPaint();
+        const capture = await captureCard(el);
+        if (capture) {
+          captures.push({ title: def.title, ...capture });
+          captureCleanup.push(capture.cleanup);
+        }
+      } finally {
+        await setExportCaptureFocus(el, false);
+      }
+    }
+
+    if (captures.length === 0) {
+      throw new Error('No charts could be captured.');
+    }
+
+    const toFileSlug = (value) => {
+      return String(value || 'chart')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'chart';
+    };
+
+    const entries = captures.map((capture, index) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = capture.sourceW;
+      canvas.height = capture.sourceH;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('Failed to create image canvas context.');
+      }
+
+      ctx.drawImage(capture.source, 0, 0, capture.sourceW, capture.sourceH, 0, 0, capture.sourceW, capture.sourceH);
+
+      const prefix = String(index + 1).padStart(2, '0');
+      return {
+        name: `${prefix}-${toFileSlug(capture.title)}.png`,
+        base64: canvas.toDataURL('image/png').split(',')[1],
+      };
+    });
+
+    const profileSlug = toFileSlug(getActiveProfileId());
+    const now = new Date().toISOString().slice(0, 10);
+
+    return {
+      entries,
+      suggestedName: options?.suggestedName || `dashboard-chart-report-${profileSlug}-${now}.zip`,
+    };
+  } finally {
+    activateReportTab(originalActiveTab);
+    document.body.classList.remove('report-export-active');
+    document.querySelectorAll('.chart-card.report-export-focus').forEach((card) => {
+      card.classList.remove('report-export-focus');
+    });
+
+    captureCleanup.forEach((cleanup) => {
+      try {
+        if (typeof cleanup === 'function') cleanup();
+      } catch {
+        // Ignore cleanup failures.
+      }
+    });
+  }
+}
+
+window.__farmdsCaptureReportBundle = async (options = {}) => {
+  return captureReportBundleForCurrentWindow(options);
+};
 
 function sanitizeProfileId(name) {
   return String(name || '')
@@ -987,6 +1314,29 @@ function formatEntryDateCompact(isoDate) {
     month: 'short',
     day: 'numeric',
   });
+}
+
+function formatEntryDateAxisParts(isoDate) {
+  if (!isoDate) {
+    return { month: '-', day: '-' };
+  }
+
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) {
+    return { month: '-', day: '-' };
+  }
+
+  const parts = new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+  }).formatToParts(date);
+
+  const month = parts.find((part) => part.type === 'month')?.value
+    || date.toLocaleDateString(undefined, { month: 'short' });
+  const day = parts.find((part) => part.type === 'day')?.value
+    || String(date.getDate());
+
+  return { month, day };
 }
 
 function formatLongDate(isoDate) {
@@ -1423,34 +1773,65 @@ function renderOverviewCharts(activeSnapshot, filteredSnapshots) {
   if (overviewBarChart) {
     const entries = downsampleEntries(filteredSnapshots.slice().reverse(), 72);
     if (entries.length === 0) {
+      overviewBarChart.classList.remove('report-export-fit-all');
+      overviewBarChart.style.removeProperty('--report-bar-col-width');
       overviewBarChart.innerHTML = '<p class="overview-bars-empty">No data yet. Create an entry to render charts.</p>';
     } else {
-      const isFullscreen = document.fullscreenElement?.id === 'card-overview-sales-expenses';
-      const visibleLabelTarget = isFullscreen ? 24 : 12;
+      const overviewCard = document.getElementById('card-overview-sales-expenses');
+      const isReportExport = overviewCard?.classList.contains('report-export-focus');
+      const isFullscreen = document.fullscreenElement?.id === 'card-overview-sales-expenses'
+        || isReportExport;
+
+      overviewBarChart.classList.toggle('report-export-fit-all', Boolean(isReportExport));
+      if (isReportExport) {
+        const bounds = overviewBarChart.getBoundingClientRect();
+        const barCount = Math.max(1, entries.length);
+        const gapPx = 10;
+        const availableWidth = Math.max(320, Math.floor(bounds.width) - 2);
+        const computedColWidth = Math.floor((availableWidth - gapPx * (barCount - 1)) / barCount);
+        const clampedColWidth = Math.max(14, Math.min(72, computedColWidth));
+        overviewBarChart.style.setProperty('--report-bar-col-width', `${clampedColWidth}px`);
+      } else {
+        overviewBarChart.style.removeProperty('--report-bar-col-width');
+      }
+
+      const visibleLabelTarget = isReportExport ? 12 : (isFullscreen ? 24 : 12);
       const xLabelStep = Math.max(1, Math.ceil(entries.length / visibleLabelTarget));
       const maxValue = Math.max(
         1,
         ...entries.map((entry) => Math.max(safeNumber(entry.sales), safeNumber(entry.expenses)))
       );
 
-      overviewBarChart.innerHTML = entries
+      const axisTicks = [1, 0.75, 0.5, 0.25, 0].map((ratio) => {
+        return `<span class="overview-axis-label">${toCompactNumber(maxValue * ratio)}</span>`;
+      }).join('');
+
+      const barsMarkup = entries
         .map((entry, index) => {
           const salesHeight = Math.max(2, (safeNumber(entry.sales) / maxValue) * 100);
           const expensesHeight = Math.max(2, (safeNumber(entry.expenses) / maxValue) * 100);
           const showCaption = index % xLabelStep === 0 || index === entries.length - 1;
-          const captionClass = showCaption ? 'bar-caption' : 'bar-caption is-dim';
-          const captionText = showCaption ? formatEntryDateCompact(entry.entry_date) : '...';
+          const axisLabel = formatEntryDateAxisParts(entry.entry_date);
+          const captionClass = showCaption ? 'bar-caption' : 'bar-caption bar-caption-placeholder';
           return `
             <div class="bar-group">
               <div class="bar-pair">
                 <div class="bar-col sales" style="height:${salesHeight}%" title="Sales: ${toCurrency(entry.sales)}"></div>
                 <div class="bar-col expenses" style="height:${expensesHeight}%" title="Expenses: ${toCurrency(entry.expenses)}"></div>
               </div>
-              <span class="${captionClass}">${captionText}</span>
+              <span class="${captionClass}">
+                <span class="bar-caption-month">${axisLabel.month}</span>
+                <span class="bar-caption-day">${axisLabel.day}</span>
+              </span>
             </div>
           `;
         })
         .join('');
+
+      overviewBarChart.innerHTML = `
+        <div class="overview-bar-axis" aria-hidden="true">${axisTicks}</div>
+        <div class="overview-bar-plot">${barsMarkup}</div>
+      `;
     }
   }
 
@@ -2379,13 +2760,19 @@ if (dashboardForm) {
     setPresetRange(preset);
   });
 
-  chartFullscreenButtons.forEach((button) => {
-    button.addEventListener('click', async () => {
-      const cardId = button.dataset.targetCard;
-      if (!cardId) return;
-      const card = document.getElementById(cardId);
-      if (!card) return;
+  const chartCardSelector = '.chart-card';
+  const chartCardInteractiveSelector = '.overview-bar-chart, .asset-pie, .chart-svg-wrap, h4';
 
+  const getCardForFullscreenButton = (button) => {
+    const cardId = button.dataset.targetCard;
+    if (!cardId) return null;
+    return document.getElementById(cardId);
+  };
+
+  const toggleCardFullscreen = async (card) => {
+    if (!card) return;
+
+    try {
       if (document.fullscreenElement === card) {
         await document.exitFullscreen();
         return;
@@ -2398,24 +2785,57 @@ if (dashboardForm) {
       if (card.requestFullscreen) {
         await card.requestFullscreen();
       }
+    } catch (error) {
+      showToast(error?.message || 'Unable to toggle fullscreen for this chart.', 'error', 3200);
+    }
+  };
+
+  chartFullscreenButtons.forEach((button) => {
+    button.addEventListener('click', async () => {
+      await toggleCardFullscreen(getCardForFullscreenButton(button));
     });
+
+    const card = getCardForFullscreenButton(button);
+    if (!card) return;
+
+    if (!card.hasAttribute('tabindex')) {
+      card.setAttribute('tabindex', '0');
+    }
+
+    card.addEventListener('dblclick', async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (!target.closest(chartCardInteractiveSelector)) return;
+      if (target.closest('.legend-item.toggleable')) return;
+      await toggleCardFullscreen(card);
+    });
+
+    card.addEventListener('keydown', async (event) => {
+      if (event.key !== 'Enter' && event.key.toLowerCase() !== 'f') return;
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (!target.closest(chartCardSelector)) return;
+      event.preventDefault();
+      await toggleCardFullscreen(card);
+    });
+  });
+
+  document.addEventListener('fullscreenerror', () => {
+    showToast('Fullscreen is not available for this chart right now.', 'error', 3200);
   });
 
   document.addEventListener('fullscreenchange', () => {
     chartFullscreenButtons.forEach((button) => {
-      const cardId = button.dataset.targetCard;
-      if (!cardId) return;
-      const card = document.getElementById(cardId);
+      const card = getCardForFullscreenButton(button);
+      if (!card) return;
       const isActive = document.fullscreenElement === card;
       const label = isActive ? 'Exit fullscreen' : 'Enter fullscreen';
       button.setAttribute('aria-label', label);
       button.setAttribute('title', label);
+      card.classList.toggle('is-fullscreen', isActive);
     });
 
-    if (document.fullscreenElement?.id === 'card-overview-sales-expenses' ||
-        !document.fullscreenElement) {
-      renderHistoryTable();
-    }
+    renderHistoryTable();
   });
 
   clearCustomRangeButton?.addEventListener('click', () => {

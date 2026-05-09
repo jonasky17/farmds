@@ -18,5 +18,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     exportSnapshots: (profileId) => ipcRenderer.invoke('dashboard:exportSnapshots', profileId),
     captureRegion: (rect) => ipcRenderer.invoke('dashboard:captureRegion', rect),
     saveImageReport: (base64Png) => ipcRenderer.invoke('dashboard:saveImageReport', base64Png),
+    saveImageReportBundle: (files, suggestedName) =>
+      ipcRenderer.invoke('dashboard:saveImageReportBundle', files, suggestedName),
+    generateImageReportBundleOffscreen: (options) =>
+      ipcRenderer.invoke('dashboard:generateImageReportBundleOffscreen', options),
   },
 });

@@ -34,6 +34,10 @@ html, body {
   pointer-events: none;
 }
 
+.report-export-active #toast-region {
+  display: none;
+}
+
 .toast {
   min-width: 240px;
   max-width: 380px;
@@ -1212,15 +1216,42 @@ button {
 
 .overview-bar-chart {
   display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  min-height: 220px;
+  padding: 10px 0 12px;
+  overflow: hidden;
+  background-image: linear-gradient(to top, var(--vscode-chart-guide) 1px, transparent 1px);
+  background-size: 100% 44px;
+}
+
+.overview-bar-axis {
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  align-items: end;
+  justify-items: end;
+  min-height: 100%;
+  padding-right: 4px;
+}
+
+.overview-axis-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--vscode-editor-foreground) 82%, var(--vscode-chart-axis));
+  line-height: 1;
+  transform: translateY(50%);
+}
+
+.overview-bar-plot {
+  display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(84px, 84px);
   gap: 10px;
   align-items: end;
-  min-height: 220px;
-  padding: 10px 0 12px;
+  min-height: 100%;
   overflow-x: auto;
-  background-image: linear-gradient(to top, var(--vscode-chart-guide) 1px, transparent 1px);
-  background-size: 100% 44px;
+  overflow-y: hidden;
 }
 
 .overview-bars-empty {
@@ -1233,7 +1264,7 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .bar-pair {
@@ -1260,12 +1291,75 @@ button {
 }
 
 .bar-caption {
+  min-height: 25px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  line-height: 1.05;
   font-size: 11px;
-  color: var(--vscode-charts-foreground);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--vscode-editor-foreground) 88%, var(--vscode-charts-foreground));
+}
+
+.bar-caption-month {
+  font-size: 11px;
+}
+
+.bar-caption-day {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bar-caption-placeholder {
+  visibility: hidden;
 }
 
 .bar-caption.is-dim {
   opacity: 0.38;
+}
+
+.report-export-progress-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--vscode-editor-background) 90%, black);
+}
+
+.report-export-progress-overlay.visible {
+  display: flex;
+}
+
+.report-export-progress-panel {
+  min-width: 340px;
+  max-width: 560px;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 10px;
+  padding: 18px 24px;
+  background: var(--vscode-editorWidget-background);
+  box-shadow: 0 16px 32px color-mix(in srgb, var(--vscode-foreground) 20%, transparent);
+  text-align: center;
+}
+
+.report-export-progress-panel .codicon {
+  font-size: 28px;
+  color: var(--vscode-charts-blue);
+  margin-bottom: 10px;
+}
+
+.report-export-progress-panel h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  color: var(--vscode-editor-foreground);
+}
+
+.report-export-progress-panel p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--vscode-charts-foreground);
 }
 
 .asset-pie {
@@ -1407,6 +1501,15 @@ button {
   overflow: auto;
 }
 
+.chart-card:fullscreen::backdrop {
+  background: color-mix(in srgb, var(--vscode-editor-background) 94%, black);
+}
+
+.chart-card.is-fullscreen {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
 .chart-card:fullscreen .overview-bar-chart {
   min-height: 68vh;
   grid-auto-columns: minmax(96px, 96px);
@@ -1427,6 +1530,113 @@ button {
 }
 
 .chart-card:fullscreen .chart-svg-wrap svg {
+  height: 72vh;
+}
+
+.report-export-active .chart-card.report-export-focus {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  width: auto;
+  height: auto;
+  max-height: none;
+  border-radius: 8px;
+  padding: 20px;
+  overflow: auto;
+  z-index: 1200;
+  background: var(--vscode-editor-background);
+}
+
+.report-export-active .chart-card.report-export-focus .chart-fullscreen-btn {
+  display: none;
+}
+
+.report-export-active .chart-card.report-export-focus .overview-bar-chart {
+  min-height: 68vh;
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
+.report-export-active .chart-card.report-export-focus .overview-bar-plot {
+  grid-auto-columns: minmax(96px, 96px);
+}
+
+.report-export-active .chart-card.report-export-focus .overview-bar-chart.report-export-fit-all {
+  overflow-x: hidden;
+}
+
+.report-export-active .chart-card.report-export-focus .overview-bar-chart.report-export-fit-all .overview-bar-plot {
+  grid-auto-columns: minmax(var(--report-bar-col-width, 24px), var(--report-bar-col-width, 24px));
+  overflow-x: hidden;
+}
+
+.report-export-active .chart-card.report-export-focus .overview-bar-chart.report-export-fit-all .overview-bar-plot .bar-group {
+  width: 100%;
+  min-width: 0;
+}
+
+.report-export-active .chart-card.report-export-focus .overview-bar-chart.report-export-fit-all .overview-bar-plot .bar-pair {
+  max-width: none;
+  gap: 3px;
+}
+
+.report-export-active .chart-card.report-export-focus .overview-bar-chart.report-export-fit-all .bar-caption {
+  min-height: 22px;
+  font-size: 9px;
+}
+
+.report-export-active .chart-card.report-export-focus .overview-bar-chart.report-export-fit-all .bar-caption-month,
+.report-export-active .chart-card.report-export-focus .overview-bar-chart.report-export-fit-all .bar-caption-day {
+  font-size: 8px;
+}
+
+.report-export-active .chart-card.report-export-focus .bar-pair {
+  height: 56vh;
+}
+
+.report-export-active .chart-card.report-export-focus .asset-pie {
+  width: 360px;
+  height: 360px;
+  margin-top: 18px;
+}
+
+.report-export-active #card-overview-assets.chart-card.report-export-focus {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+
+.report-export-active #card-overview-assets.chart-card.report-export-focus h4 {
+  margin: 0;
+  text-align: center;
+  width: 100%;
+  font-size: 28px;
+}
+
+.report-export-active #card-overview-assets.chart-card.report-export-focus .asset-pie {
+  width: min(68vh, 760px);
+  height: min(68vh, 760px);
+  margin: 0;
+}
+
+.report-export-active #card-overview-assets.chart-card.report-export-focus .asset-legend {
+  font-size: 17px;
+  gap: 18px;
+}
+
+.report-export-active #card-overview-assets.chart-card.report-export-focus .asset-total {
+  margin-top: 2px;
+  font-size: 24px;
+}
+
+.report-export-active .chart-card.report-export-focus .chart-svg-wrap {
+  min-height: 72vh;
+}
+
+.report-export-active .chart-card.report-export-focus .chart-svg-wrap svg {
   height: 72vh;
 }
 

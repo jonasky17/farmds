@@ -108,6 +108,184 @@ function getDialogWindow() {
   return BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0] || null;
 }
 
+async function createHiddenExportWindow() {
+  const workerWindow = new BrowserWindow({
+    show: false,
+    width: 1920,
+    height: 1200,
+    backgroundColor: '#1e1e1e',
+    paintWhenInitiallyHidden: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+    },
+  });
+
+  await workerWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'), {
+    query: { exportWorker: '1' },
+  });
+
+  return workerWindow;
+}
+
+async function saveImageReportBundleToZip(files, suggestedName) {
+  if (!Array.isArray(files) || files.length === 0) {
+    throw new Error('No chart images were provided for export.');
+  }
+
+  const now = new Date().toISOString().slice(0, 10);
+  const defaultPath = typeof suggestedName === 'string' && suggestedName.trim()
+    ? suggestedName.trim()
+    : `dashboard-chart-report-${now}.zip`;
+
+  const { canceled, filePath } = await dialog.showSaveDialog(getDialogWindow(), {
+    title: 'Save Dashboard Chart Image Bundle',
+    defaultPath,
+    filters: [{ name: 'ZIP Archive', extensions: ['zip'] }],
+  });
+
+  if (canceled || !filePath) return { canceled: true, saved: 0 };
+
+  const zipBuffer = createZipBuffer(files);
+  await fs.promises.writeFile(filePath, zipBuffer);
+  return { canceled: false, filePath, saved: files.length };
+}
+
+const CRC32_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i += 1) {
+    let c = i;
+    for (let j = 0; j < 8; j += 1) {
+      c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    table[i] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(buffer) {
+  let crc = 0xffffffff;
+  for (const byte of buffer) {
+    crc = CRC32_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function toDosDateTime(date = new Date()) {
+  const year = Math.max(1980, date.getFullYear());
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+  const seconds = Math.floor(date.getSeconds() / 2);
+
+  const dosTime = (hours << 11) | (minutes << 5) | seconds;
+  const dosDate = ((year - 1980) << 9) | (month << 5) | day;
+  return { dosTime, dosDate };
+}
+
+function sanitizeBundleEntryName(name, fallbackIndex) {
+  const raw = String(name || '').trim();
+  const fallback = `chart-${String(fallbackIndex + 1).padStart(2, '0')}.png`;
+  const normalized = (raw || fallback)
+    .replace(/[\\/]+/g, '-')
+    .replace(/\s+/g, '-')
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+  return normalized || fallback;
+}
+
+function createZipBuffer(fileEntries) {
+  if (!Array.isArray(fileEntries) || fileEntries.length === 0) {
+    throw new Error('No files provided for ZIP export.');
+  }
+
+  const now = new Date();
+  const { dosTime, dosDate } = toDosDateTime(now);
+  const localChunks = [];
+  const centralChunks = [];
+  const records = [];
+  let offset = 0;
+
+  fileEntries.forEach((entry, index) => {
+    if (!entry || typeof entry !== 'object') {
+      throw new Error(`Invalid ZIP entry at index ${index}.`);
+    }
+
+    const fileName = sanitizeBundleEntryName(entry.name, index);
+    const nameBuffer = Buffer.from(fileName, 'utf8');
+    const dataBuffer = Buffer.from(String(entry.base64 || ''), 'base64');
+    const checksum = crc32(dataBuffer);
+    const size = dataBuffer.length;
+
+    const localHeader = Buffer.alloc(30);
+    localHeader.writeUInt32LE(0x04034b50, 0);
+    localHeader.writeUInt16LE(20, 4);
+    localHeader.writeUInt16LE(0, 6);
+    localHeader.writeUInt16LE(0, 8);
+    localHeader.writeUInt16LE(dosTime, 10);
+    localHeader.writeUInt16LE(dosDate, 12);
+    localHeader.writeUInt32LE(checksum, 14);
+    localHeader.writeUInt32LE(size, 18);
+    localHeader.writeUInt32LE(size, 22);
+    localHeader.writeUInt16LE(nameBuffer.length, 26);
+    localHeader.writeUInt16LE(0, 28);
+
+    localChunks.push(localHeader, nameBuffer, dataBuffer);
+
+    records.push({
+      fileName,
+      nameBuffer,
+      checksum,
+      size,
+      offset,
+    });
+
+    offset += localHeader.length + nameBuffer.length + dataBuffer.length;
+  });
+
+  let centralDirectorySize = 0;
+  records.forEach((record) => {
+    const centralHeader = Buffer.alloc(46);
+    centralHeader.writeUInt32LE(0x02014b50, 0);
+    centralHeader.writeUInt16LE(20, 4);
+    centralHeader.writeUInt16LE(20, 6);
+    centralHeader.writeUInt16LE(0, 8);
+    centralHeader.writeUInt16LE(0, 10);
+    centralHeader.writeUInt16LE(dosTime, 12);
+    centralHeader.writeUInt16LE(dosDate, 14);
+    centralHeader.writeUInt32LE(record.checksum, 16);
+    centralHeader.writeUInt32LE(record.size, 20);
+    centralHeader.writeUInt32LE(record.size, 24);
+    centralHeader.writeUInt16LE(record.nameBuffer.length, 28);
+    centralHeader.writeUInt16LE(0, 30);
+    centralHeader.writeUInt16LE(0, 32);
+    centralHeader.writeUInt16LE(0, 34);
+    centralHeader.writeUInt16LE(0, 36);
+    centralHeader.writeUInt32LE(0, 38);
+    centralHeader.writeUInt32LE(record.offset, 42);
+
+    centralChunks.push(centralHeader, record.nameBuffer);
+    centralDirectorySize += centralHeader.length + record.nameBuffer.length;
+  });
+
+  const endOfCentralDirectory = Buffer.alloc(22);
+  endOfCentralDirectory.writeUInt32LE(0x06054b50, 0);
+  endOfCentralDirectory.writeUInt16LE(0, 4);
+  endOfCentralDirectory.writeUInt16LE(0, 6);
+  endOfCentralDirectory.writeUInt16LE(records.length, 8);
+  endOfCentralDirectory.writeUInt16LE(records.length, 10);
+  endOfCentralDirectory.writeUInt32LE(centralDirectorySize, 12);
+  endOfCentralDirectory.writeUInt32LE(offset, 16);
+  endOfCentralDirectory.writeUInt16LE(0, 20);
+
+  return Buffer.concat([...localChunks, ...centralChunks, endOfCentralDirectory]);
+}
+
 app.whenReady().then(() => {
   createWindow();
 
@@ -316,6 +494,30 @@ app.whenReady().then(() => {
     const buffer = Buffer.from(base64Png, 'base64');
     await fs.promises.writeFile(filePath, buffer);
     return { canceled: false, filePath };
+  });
+
+  ipcMain.handle('dashboard:saveImageReportBundle', async (_, files, suggestedName) => {
+    return saveImageReportBundleToZip(files, suggestedName);
+  });
+
+  ipcMain.handle('dashboard:generateImageReportBundleOffscreen', async (_, options) => {
+    const workerWindow = await createHiddenExportWindow();
+
+    try {
+      const encodedOptions = JSON.stringify(options || {});
+      const evaluation = `window.__farmdsCaptureReportBundle(${encodedOptions})`;
+      const result = await workerWindow.webContents.executeJavaScript(evaluation, true);
+
+      if (!result || !Array.isArray(result.entries) || result.entries.length === 0) {
+        throw new Error('Offscreen export worker did not return chart images.');
+      }
+
+      return saveImageReportBundleToZip(result.entries, result.suggestedName);
+    } finally {
+      if (!workerWindow.isDestroyed()) {
+        workerWindow.destroy();
+      }
+    }
   });
 
   app.on('activate', () => {
